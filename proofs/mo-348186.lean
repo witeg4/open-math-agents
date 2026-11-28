@@ -14,12 +14,12 @@ Related modular restrictions, even-block sums and the reflection argument were
 discussed by Andrea Marino, Luca Vantaggio, and Gerhard Paseman in the linked
 threads. See https://math.stackexchange.com/questions/3369713 .
 The last step adjoins or removes one even endpoint after bounding the odd
-length by a Mersenne number via Fermat's little theorem.
+length by a Mersenne number via Fermat's little theorem. The argument covers
+every odd common difference in the companion question; set d=1 for the target.
 -/
 open scoped BigOperators
 open Finset
 namespace ConsecutivePowers
-
 
 private lemma obstruct {d s t : ℕ} (hd : 1 < d) (ho : Odd d)
     (hs : ((2 * s : ℕ) : ZMod d) = 0) : s ≠ 2 ^ t := by
@@ -33,52 +33,6 @@ private lemma obstruct {d s t : ℕ} (hd : 1 < d) (ho : Odd d)
     obtain ⟨j, hj⟩ := ho
     rw [pow_succ] at hk
     omega
-
-private lemma sum_range_mod (u : ℕ) (f : ZMod (u+1) → ZMod (u+1)) :
-    ∑ i ∈ Finset.range (u+1), f i = ∑ x : ZMod (u+1), f x := by
-  rw [← Fin.sum_univ_eq_sum_range]
-  conv_rhs => rw [← (ZMod.finEquiv (u+1)).toEquiv.sum_comp]
-  apply Finset.sum_congr rfl
-  intro i _
-  congr 1
-  exact ZMod.natCast_zmod_val (n := u+1) i
-
-theorem odd_exponent (n u m t : ℕ) (hn : 0 < n) (hu : 0 < u) (hm : Odd m) :
-    (∑ i ∈ Finset.range (u + 1), (n + i) ^ m) ≠ 2 ^ t := by
-  rcases Nat.even_or_odd u with he | ho
-  · apply obstruct (d := u+1) (by omega) (by obtain ⟨j, hj⟩ := he; exact ⟨j, by omega⟩)
-    push_cast
-    rw [sum_range_mod u (fun i => ((n : ZMod (u+1)) + i) ^ m)]
-    have shift := Equiv.sum_comp (Equiv.addLeft (n : ZMod (u+1))) (fun i => i ^ m)
-    change (∑ i : ZMod (u+1), ((n : ZMod (u+1)) + i) ^ m) = _ at shift
-    rw [shift]
-    have flip := Equiv.sum_comp (Equiv.neg (ZMod (u+1))) (fun i => i ^ m)
-    change (∑ i : ZMod (u+1), (-i) ^ m) = _ at flip
-    simp only [hm.neg_pow, Finset.sum_neg_distrib] at flip
-    linear_combination -flip
-  · let d := 2*n + u
-    apply obstruct (d := d) (by dsimp [d]; omega) (by
-      obtain ⟨j, hj⟩ := ho
-      exact ⟨n+j, by dsimp [d]; omega⟩)
-    push_cast
-    let f := fun i : ℕ => ((n : ZMod d) + i) ^ m
-    have reflection := Finset.sum_range_reflect f (u+1)
-    have paired : (∑ i ∈ Finset.range (u+1), f (u+1-1-i)) =
-        -(∑ i ∈ Finset.range (u+1), f i) := by
-      rw [← Finset.sum_neg_distrib]
-      apply Finset.sum_congr rfl
-      intro i hi
-      have hi' : i ≤ u := by simpa using Finset.mem_range.mp hi
-      have hz : (2 : ZMod d)*n + u = 0 := by
-        calc
-          _ = ((2*n + u : ℕ) : ZMod d) := by simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
-          _ = 0 := ZMod.natCast_self d
-      have hpair : (n : ZMod d) + ((u+1-1-i : ℕ) : ZMod d) = -((n : ZMod d)+i) := by
-        simp only [Nat.add_sub_cancel, Nat.cast_sub hi']
-        linear_combination hz
-      simp only [f, hpair, hm.neg_pow]
-    change 2 * (∑ i ∈ Finset.range (u+1), f i) = 0
-    linear_combination paired - reflection
 
 private lemma shift_square (x d : ℕ) (hd : Even d) :
     (x+d)^2 ≡ x^2 [MOD 2*d] := by
@@ -97,7 +51,7 @@ private lemma pair_parity (x m : ℕ) (hm : 0 < m) :
     simpa [zero_pow hm.ne'] using (h1.pow m).add (h0.pow m)
 
 /-- A complete block of length 2^(k+1) has residue 2^k for any positive even exponent. -/
-theorem even_block (k a m : ℕ) (hm : 0<m) (he : Even m) :
+theorem even_block (k a m : ℕ) (hm : 0 < m) (he : Even m) :
     (∑ i ∈ Finset.range (2^(k+1)), (a+i)^m) ≡ 2^k [MOD 2^(k+1)] := by
   induction k with
   | zero => simpa [Finset.sum_range_succ] using pair_parity a m hm
@@ -119,7 +73,7 @@ theorem even_block (k a m : ℕ) (hm : 0<m) (he : Even m) :
     apply ((Nat.ModEq.refl _).add hsum).trans
     simpa only [two_mul, show 2^k+2^k=d by dsimp [d]; rw [pow_succ]; omega] using h2
 
-theorem even_blocks (k b a m : ℕ) (hm : 0<m) (he : Even m) :
+theorem even_blocks (k b a m : ℕ) (hm : 0 < m) (he : Even m) :
     (∑ i ∈ Finset.range (2^(k+1)*b), (a+i)^m) ≡ 2^k*b [MOD 2^(k+1)] := by
   induction b with
   | zero => simp [Nat.ModEq]
@@ -127,48 +81,6 @@ theorem even_blocks (k b a m : ℕ) (hm : 0<m) (he : Even m) :
     rw [Nat.mul_succ, Nat.mul_succ, Finset.sum_range_add]
     have h := even_block k (a+2^(k+1)*b) m hm he
     simpa only [Nat.add_assoc] using ih.add h
-
-/-- Sums of positive even powers over an even number of consecutive positive
-integers cannot be powers of two. -/
-theorem even_length {L a m : ℕ} (hL : 0 < L) (hLE : Even L) (ha : 0<a)
-    (hm : 0<m) (he : Even m) (t : ℕ) :
-    (∑ i ∈ Finset.range L, (a+i)^m) ≠ 2^t := by
-  obtain ⟨s,b,hb,hs⟩ := Nat.exists_eq_two_pow_mul_odd hL.ne'
-  cases s with
-  | zero =>
-    simp at hs
-    obtain ⟨i,hi⟩ := hLE
-    obtain ⟨j,hj⟩ := hb
-    omega
-  | succ k =>
-    rw [hs]
-    intro eq
-    have h := even_blocks k b a m hm he
-    rw [eq] at h
-    let q := 2^k
-    have hq : 0<q := Nat.two_pow_pos k
-    have d : 2^(k+1) = 2*q := by dsimp [q]; rw [pow_succ, Nat.mul_comm]
-    rw [d] at h
-    change 2^t ≡ q*b [MOD 2*q] at h
-    obtain ⟨j,hj⟩ := hb
-    have hres : q*b ≡ q [MOD 2*q] := by
-      rw [show q*b=q+j*(2*q) by rw [hj]; ring]
-      exact Nat.add_mul_modulus_modEq_iff.mpr (Nat.ModEq.refl _)
-    have hh := h.trans hres
-    by_cases ht : k+1 ≤ t
-    · have div : 2*q ∣ 2^t := d ▸ pow_dvd_pow 2 ht
-      have divq := Nat.modEq_zero_iff_dvd.mp (hh.symm.trans (Nat.modEq_zero_iff_dvd.mpr div))
-      have := Nat.le_of_dvd hq divq
-      omega
-    · have hp : 2^t ≤ q := Nat.pow_le_pow_right (by decide) (by omega : t ≤ k)
-      have hcount : 2^(k+1)*b ≤ ∑ i ∈ Finset.range (2^(k+1)*b), (a+i)^m := by
-        simpa using (Finset.sum_le_sum (s := Finset.range (2^(k+1)*b)) (f := fun _ => 1)
-          (g := fun i => (a+i)^m) (fun i _ => Nat.one_le_pow _ _ (by omega)))
-      have hbpos : 0 < b := by omega
-      have hsize := Nat.mul_le_mul_left (2*q) hbpos
-      rw [eq, d] at hcount
-      simp at hsize
-      omega
 
 private lemma complete_residues (p : ℕ) [NeZero p] (f : ZMod p → ZMod p) :
     ∑ i ∈ range p, f i = ∑ x : ZMod p, f x := by
@@ -196,7 +108,7 @@ private lemma positive_power_sum (p m : ℕ) [Fact p.Prime] (hm : m ≠ 0) :
     _ = _ := by simpa [K, ZMod.card] using FiniteField.sum_pow_units K m
 
 /-- The exact residue modulo p of a sum taken over b complete blocks. -/
-theorem prime_blocks (p m b a : ℕ) (hp : p.Prime) (hm : 0<m) :
+theorem prime_blocks (p m b a : ℕ) (hp : p.Prime) (hm : 0 < m) :
     ((∑ i ∈ range (p*b), (a+i)^m : ℕ) : ZMod p) =
       (b : ZMod p) * (if p-1 ∣ m then -1 else 0) := by
   let : Fact p.Prime := ⟨hp⟩
@@ -214,59 +126,9 @@ theorem prime_blocks (p m b a : ℕ) (hp : p.Prime) (hm : 0<m) :
     push_cast
     simp only [ZMod.natCast_self, zero_mul, zero_add, one, add_mul, one_mul]
 
-/-- For an odd prime divisor p of the length, a sum equal to a power of two
-requires p-1 to divide the exponent, and p² cannot divide the length. -/
-theorem prime_restriction {p m L a t : ℕ} (hp : p.Prime) (h2 : p ≠ 2) (hm : 0<m)
-    (hL : p ∣ L) (eq : ∑ i ∈ range L, (a+i)^m = 2^t) :
-    (p-1) ∣ m ∧ ¬ p^2 ∣ L := by
-  let : Fact p.Prime := ⟨hp⟩
-  have nz : ((2^t : ℕ) : ZMod p) ≠ 0 := by
-    rw [Ne, ZMod.natCast_eq_zero_iff]
-    exact fun h => h2 (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two |>.mp (hp.dvd_of_dvd_pow h))
-  obtain ⟨b,rfl⟩ := hL
-  have hr := prime_blocks p m b a hp hm
-  rw [eq] at hr
-  constructor
-  · by_contra h
-    exact nz (by simpa [h] using hr)
-  · rintro ⟨c,hc⟩
-    rw [pow_two, Nat.mul_assoc] at hc
-    have hb : b = p*c := Nat.eq_of_mul_eq_mul_left hp.pos hc
-    exact nz (by simpa [hb] using hr)
-
-theorem length_divides {B m L a t : ℕ} (hB : 0 < B) (hL : Odd L) (hm : 0<m)
-    (eq : ∑ i ∈ range L, (a+i)^m = 2^t)
-    (cover : ∀ p, p.Prime → p ≠ 2 → (p-1) ∣ m → p ∣ B) : L ∣ B := by
-  have ntwo : ¬ 2 ∣ L := by obtain ⟨x,hx⟩ := hL; omega
-  have sq : Squarefree L := Nat.squarefree_iff_prime_squarefree.mpr fun p hp h => by
-    have hd : p ∣ L := dvd_trans (dvd_mul_right p p) h
-    have hn : p ≠ 2 := by rintro rfl; exact ntwo hd
-    exact (prime_restriction hp hn hm hd eq).2 (by simpa [pow_two] using h)
-  rw [← Nat.prod_primeFactors_of_squarefree sq, Nat.prod_primeFactors_dvd_iff hB.ne']
-  intro q hq
-  obtain ⟨hq',hd,_⟩ := Nat.mem_primeFactors.mp hq
-  have hn : q ≠ 2 := by rintro rfl; exact ntwo hd
-  exact Nat.mem_primeFactors.mpr ⟨hq',cover q hq' hn (prime_restriction hq' hn hm hd eq).1,hB.ne'⟩
-
-/-- For a possible solution with odd length, all its (distinct) prime divisors
-divide the same Mersenne number by Fermat's little theorem. -/
-theorem length_dvd_mersenne {L a m t : ℕ} (hl : Odd L) (hm : 0<m)
-    (h : ∑ i ∈ range L, (a+i)^m = 2^t) : L ∣ 2^m-1 := by
-  have hpow : 2 ≤ 2^m := calc
-    2 = 2^1 := by decide
-    _ ≤ _ := Nat.pow_le_pow_right (by decide) hm
-  apply length_divides (by omega) hl hm h
-  intro p hp hp2 hd
-  obtain ⟨j,hj⟩ := hd
-  have hf := Nat.ModEq.pow_card_sub_one_eq_one hp
-    ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2))
-  have hh : 2^m ≡ 1 [MOD p] := by
-    rw [hj,pow_mul]; simpa using hf.pow j
-  exact hh.symm.dvd'
-
 /-- For even positive length at most 2^m, the sum cannot vanish modulo 2^m. -/
-theorem short_even_block {L m : ℕ} (a : ℕ) (hL : 0<L) (heL : Even L)
-    (hm : 0<m) (he : Even m) (hle : L ≤ 2^m) :
+theorem short_even_block {L m : ℕ} (a : ℕ) (hL : 0 < L) (heL : Even L)
+    (hm : 0 < m) (he : Even m) (hle : L ≤ 2^m) :
     ¬ 2^m ∣ (∑ i ∈ range L, (a+i)^m) := by
   obtain ⟨s,b,hb,hs⟩ := Nat.exists_eq_two_pow_mul_odd hL.ne'
   cases s with
@@ -279,7 +141,7 @@ theorem short_even_block {L m : ℕ} (a : ℕ) (hL : 0<L) (heL : Even L)
     subst L
     have hb1 : 1 ≤ b := by obtain ⟨j,hj⟩ := hb; omega
     have hp : 2^(k+1) ≤ 2^m := (Nat.le_mul_of_pos_right _ hb1).trans hle
-    have hkm : k+1 ≤ m := (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp hp
+    have hkm : k+1 ≤ m := (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp hp
     intro hdiv
     have hz := Nat.modEq_zero_iff_dvd.mpr (dvd_trans (pow_dvd_pow 2 hkm) hdiv)
     have hv := (even_blocks k b a m hm he).symm.trans hz
@@ -288,47 +150,196 @@ theorem short_even_block {L m : ℕ} (a : ℕ) (hL : 0<L) (heL : Even L)
     obtain ⟨j,hj⟩ := hb
     omega
 
-theorem even_exponent_all (a u m t : ℕ) (ha : 0<a) (hu : 0<u)
-    (hm : 0<m) (he : Even m) :
-    (∑ i ∈ range (u+1), (a+i)^m) ≠ 2^t := by
-  intro eq
-  rcases Nat.even_or_odd (u+1) with hel | hol
-  · exact even_length (by omega) hel ha hm he t eq
+end ConsecutivePowers
+
+namespace OddStride
+open Finset ConsecutivePowers
+
+def ap (a d L m : ℕ) := ∑ i ∈ range L, (a+i*d)^m
+
+/-- Scaling by the invertible step turns a modular progression into
+a consecutive interval at every length. -/
+theorem scale (a d q : ℕ) (hc : d.Coprime q) :
+    ∃ b : ℕ, ∀ L m, ap a d L m ≡ d^m * ∑ i ∈ range L, (b+i)^m [MOD q] := by
+  obtain ⟨u,hu⟩ := (ZMod.isUnit_iff_coprime d q).mpr hc
+  let z := (↑u⁻¹ : ZMod q) * a
+  by_cases hq : q=0
+  · subst q
+    simp at hc
+    subst d
+    exact ⟨a,fun L m => by simp [ap]⟩
+  have : NeZero q := ⟨hq⟩
+  refine ⟨z.val,fun L m => ?_⟩
+  apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
+  simp only [ap,Nat.cast_sum,Nat.cast_mul,Nat.cast_pow,Nat.cast_add,ZMod.natCast_zmod_val,Finset.mul_sum]
+  apply sum_congr rfl
+  intro i _
+  rw [← mul_pow, ← hu]
+  congr 1
+  dsimp [z]
+  rw [mul_add,← mul_assoc,Units.mul_inv,one_mul,mul_comm (u : ZMod q)]
+
+private theorem no_two_block (a d k b m : ℕ) (hd : Odd d) (hb : Odd b)
+    (hm : 0 < m) (he : Even m) :
+    ¬ 2^(k+1) ∣ ap a d (2^(k+1)*b) m := by
+  obtain ⟨x,hx⟩ := scale a d (2^(k+1)) (hd.coprime_two_right.pow_right _)
+  intro hh
+  have hv := ((hx _ _).dvd_iff (dvd_refl _)).mp hh
+  have hcop : (2^(k+1)).Coprime (d^m) := (hd.coprime_two_left.pow_left _).pow_right _
+  have hdiv := hcop.dvd_of_dvd_mul_left hv
+  have hbad := ((even_blocks k b x m hm he).dvd_iff (dvd_refl _)).mp hdiv
+  rw [pow_succ,Nat.mul_dvd_mul_iff_left (Nat.two_pow_pos k)] at hbad
+  obtain ⟨j,hj⟩ := hb
+  omega
+
+theorem even_length_ap (a d L m t : ℕ) (ha : 0 < a) (hd : Odd d) (hl : 0 < L) (hel : Even L)
+    (hm : 0 < m) (he : Even m) : ap a d L m ≠ 2^t := by
+  obtain ⟨s,b,hb,hs⟩ := Nat.exists_eq_two_pow_mul_odd hl.ne'
+  cases s with
+  | zero =>
+    simp at hs; obtain ⟨j,hj⟩ := hb; obtain ⟨i,hi⟩ := hel; omega
+  | succ k =>
+    subst L
+    intro eq
+    have hsize : 2^(k+1)*b ≤ ap a d (2^(k+1)*b) m := by
+      simpa [ap] using (sum_le_sum (s:=range (2^(k+1)*b)) (f:=fun _=>1)
+        (g:=fun i=>(a+i*d)^m) fun i _=>Nat.one_le_pow _ _ (by omega))
+    have h1 : 1≤b := by obtain ⟨z,hz⟩ := hb; omega
+    have ht : k+1 ≤ t := (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp
+      ((Nat.le_mul_of_pos_right _ h1).trans (hsize.trans_eq eq))
+    exact no_two_block a d k b m hd hb hm he (eq ▸ pow_dvd_pow 2 ht)
+
+theorem short_even_ap (a d L m : ℕ) (hd : Odd d) (hl : 0 < L) (hel : Even L)
+    (hm : 0 < m) (he : Even m) (hle : L ≤ 2^m) : ¬ 2^m ∣ ap a d L m := by
+  obtain ⟨x,hx⟩ := scale a d (2^m) (hd.coprime_two_right.pow_right _)
+  intro hh
+  have h := ((hx _ _).dvd_iff (dvd_refl _)).mp hh
+  have hcop : (2^m).Coprime (d^m) := (hd.coprime_two_left.pow_left _).pow_right _
+  exact short_even_block x hl hel hm he hle (hcop.dvd_of_dvd_mul_left h)
+
+
+/-- For an odd prime divisor p of the length, a sum equal to a power of two
+requires p-1 to divide the exponent, and p² cannot divide the length. -/
+theorem prime_test {p a d L m t : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m)
+    (hpL : p ∣ L) (h : ap a d L m = 2^t) : p-1 ∣ m ∧ ¬ p^2 ∣ L := by
+  obtain ⟨v,rfl⟩ := hpL
+  let : Fact p.Prime := ⟨hp⟩
+  have nz : (2 : ZMod p)^t ≠ 0 := pow_ne_zero _ (by
+    intro z
+    have h2 : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp (by simpa using z)
+    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2))
+  have he : ((ap a d (p*v) m : ℕ) : ZMod p) = (2:ZMod p)^t := by rw [h]; push_cast; rfl
+  have hn : ¬ p ∣ d := by
+    intro hpD
+    have h0 := (ZMod.natCast_eq_zero_iff d p).mpr hpD
+    have hz : ((ap a d (p*v) m : ℕ) : ZMod p) = 0 := by
+      simp [ap,Nat.cast_sum,h0,nsmul_eq_mul]
+    exact nz (he.symm.trans hz)
+  obtain ⟨x,hx⟩ := scale a d p (hp.coprime_iff_not_dvd.mpr hn).symm
+  have hres := (ZMod.natCast_eq_natCast_iff _ _ _).mpr (hx (p*v) m)
+  rw [he,Nat.cast_mul,Nat.cast_pow,prime_blocks p m v x hp hm] at hres
+  constructor
+  · by_contra hbad
+    exact nz (by simpa [hbad] using hres)
+  · rintro ⟨z,hz⟩
+    rw [pow_two,Nat.mul_assoc] at hz
+    have hv := Nat.eq_of_mul_eq_mul_left hp.pos hz
+    exact nz (by simpa [hv,ZMod.natCast_self] using hres)
+
+theorem odd_length_ap {a d L m t : ℕ} (hl : Odd L) (hm : 0 < m) (h : ap a d L m = 2^t) :
+    L ∣ 2^m-1 := by
   have hp : 2 ≤ 2^m := calc
     2 = 2^1 := by decide
     _ ≤ _ := Nat.pow_le_pow_right (by decide) hm
-  have hl := Nat.le_of_dvd (show 0 < 2^m-1 by omega) (length_dvd_mersenne hol hm eq)
-  have hbig : 2^m ≤ (∑ i ∈ range (u+1), (a+i)^m) := calc
-    _ ≤ (a+1)^m := Nat.pow_le_pow_left (by omega) _
-    _ ≤ _ := single_le_sum (fun i _ => Nat.zero_le ((a+i)^m)) (mem_range.mpr (by omega : 1 < u+1))
-  rw [eq] at hbig
-  have ht := (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp hbig
-  have hd : 2^m ∣ (∑ i ∈ range (u+1), (a+i)^m) := eq ▸ pow_dvd_pow 2 ht
+  have ntwo : ¬2 ∣ L := by obtain ⟨j,hj⟩ := hl; omega
+  have ptest (p : ℕ) (hpr : p.Prime) (hdv : p ∣ L) := prime_test hpr (by
+    rintro rfl; exact ntwo hdv) hm hdv h
+  have sq : Squarefree L := Nat.squarefree_iff_prime_squarefree.mpr fun p hpr hsq =>
+    (ptest p hpr (dvd_trans (dvd_mul_right p p) hsq)).2 (by simpa only [pow_two] using hsq)
+  rw [← Nat.prod_primeFactors_of_squarefree sq,Nat.prod_primeFactors_dvd_iff (by omega : 2^m-1 ≠ 0)]
+  intro p hpL
+  obtain ⟨hpr,hdv,_⟩ := Nat.mem_primeFactors.mp hpL
+  have h2 : p ≠ 2 := by rintro rfl; exact ntwo hdv
+  obtain ⟨j,hj⟩ := (ptest p hpr hdv).1
+  have hf := Nat.ModEq.pow_card_sub_one_eq_one hpr ((Nat.coprime_primes Nat.prime_two hpr).mpr h2.symm)
+  have hh : 2^m ≡ 1 [MOD p] := by rw [hj,pow_mul]; simpa using hf.pow j
+  exact Nat.mem_primeFactors.mpr ⟨hpr,hh.symm.dvd',by omega⟩
+
+theorem odd_exponent_ap (a d u m t : ℕ) (ha : 0 < a) (hd : Odd d) (hu : 0 < u)
+    (hm : Odd m) : ap a d (u+1) m ≠ 2^t := by
+  intro eq
+  rcases Nat.even_or_odd u with heu | hou
+  · let p := (u+1).minFac
+    have hpr : p.Prime := Nat.minFac_prime (by omega)
+    have hdv : p ∣ u+1 := Nat.minFac_dvd _
+    have h2 : p ≠ 2 := by obtain ⟨j,hj⟩ := heu; intro he; rw [he] at hdv; omega
+    have hdiv := (prime_test hpr h2 (Odd.pos hm) hdv eq).1
+    exact (Nat.not_even_iff_odd.mpr hm) ((Nat.Odd.sub_odd (hpr.odd_of_ne_two h2) (by decide : Odd 1)).trans_dvd hdiv)
+  · let q := 2*a+u*d
+    have hq : Odd q := by dsimp [q]; exact (even_two_mul a).add_odd (hou.mul hd)
+    have hdp : 0 < d := hd.pos
+    have hq1 : 1 < q := by dsimp [q]; omega
+    apply (ConsecutivePowers.obstruct (d:=q) hq1 hq _ eq)
+    unfold ap
+    push_cast
+    let f := fun i : ℕ => ((a : ZMod q)+i*d)^m
+    have hh := Finset.sum_range_reflect f (u+1)
+    have hf : (∑ i ∈ range (u+1), f (u+1-1-i)) = -(∑ i ∈ range (u+1), f i) := by
+      rw [← Finset.sum_neg_distrib]; apply sum_congr rfl; intro i hi
+      have hil : i ≤ u := by simpa using mem_range.mp hi
+      have hz : (2 : ZMod q)*a+u*d = 0 := by
+        calc
+          _ = ((2*a+u*d : ℕ) : ZMod q) := by push_cast; ring
+          _ = 0 := ZMod.natCast_self q
+      have hr : (a : ZMod q)+((u+1-1-i:ℕ):ZMod q)*d = -(a+i*d : ZMod q) := by
+        simp only [Nat.add_sub_cancel,Nat.cast_sub hil]
+        linear_combination hz
+      simp only [f,hr,hm.neg_pow]
+    change 2 * (∑ i ∈ range (u+1), f i) = 0
+    linear_combination hf - hh
+
+
+theorem even_exponent_ap (a d u m t : ℕ) (ha : 0 < a) (hd : Odd d) (hu : 0 < u)
+    (hm : 0 < m) (he : Even m) : ap a d (u+1) m ≠ 2^t := by
+  intro eq
+  rcases Nat.even_or_odd (u+1) with hel | hol
+  · exact even_length_ap a d (u+1) m t ha hd (by omega) hel hm he eq
+  have hp : 2 ≤ 2^m := calc
+    2 = 2^1 := by decide
+    _ ≤ _ := Nat.pow_le_pow_right (by decide) hm
+  have hlen := Nat.le_of_dvd (show 0 < 2^m-1 by omega) (odd_length_ap hol hm eq)
+  have hdp := hd.pos
+  have hg : 2^m ≤ ap a d (u+1) m := calc
+    _ ≤ (a+1*d)^m := Nat.pow_le_pow_left (by omega) _
+    _ ≤ _ := single_le_sum (fun i _ => Nat.zero_le ((a+i*d)^m)) (mem_range.mpr (by omega : 1 < u+1))
+  rw [eq] at hg
+  have ht := (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp hg
+  have hdv : 2^m ∣ ap a d (u+1) m := eq ▸ pow_dvd_pow 2 ht
   obtain ⟨j,hj⟩ := hol
   rcases Nat.even_or_odd a with hea | hoa
-  · have divfirst := pow_dvd_pow_of_dvd (even_iff_two_dvd.mp hea) m
-    rw [sum_range_succ', Nat.add_zero] at hd
-    have htail : 2^m ∣ ∑ i ∈ range u, ((a+1)+i)^m := by
-      have hsum : (∑ i ∈ range u, ((a+1)+i)^m) = ∑ i ∈ range u, (a+(i+1))^m := by
-        exact sum_congr rfl fun i _ => by rw [show (a+1)+i=a+(i+1) by omega]
-      rw [hsum]
-      exact (Nat.dvd_add_iff_left divfirst).mpr hd
-    exact short_even_block (a+1) hu ⟨j,by omega⟩ hm he (by omega) htail
-  · obtain ⟨i,hi⟩ := hoa
-    have heven : Even (a+(u+1)) := ⟨i+j+1,by omega⟩
-    have hend := pow_dvd_pow_of_dvd (even_iff_two_dvd.mp heven) m
-    have haug : 2^m ∣ ∑ i ∈ range (u+1+1), (a+i)^m := by
-      rw [sum_range_succ]; exact dvd_add hd hend
-    exact short_even_block a (by omega) ⟨j+1,by omega⟩ hm he (by omega) haug
+  · have hfirst := pow_dvd_pow_of_dvd (even_iff_two_dvd.mp hea) m
+    have hsplit : ap a d (u+1) m = ap (a+d) d u m + a^m := by
+      rw [ap,ap,sum_range_succ']; simp only [Nat.zero_mul,Nat.add_zero]
+      congr 1; apply sum_congr rfl; intro i _
+      rw [show a+(i+1)*d=(a+d)+i*d by ring]
+    rw [hsplit] at hdv
+    exact short_even_ap (a+d) d u m hd hu ⟨j,by omega⟩ hm he (by omega)
+      ((Nat.dvd_add_iff_left hfirst).mpr hdv)
+  · have hlast : Even (a+(u+1)*d) := hoa.add_odd ((show Odd (u+1) from ⟨j,hj⟩).mul hd)
+    have haug : 2^m ∣ ap a d (u+1+1) m := by
+      rw [ap,sum_range_succ]; exact dvd_add hdv (pow_dvd_pow_of_dvd (even_iff_two_dvd.mp hlast) m)
+    exact short_even_ap a d (u+1+1) m hd (by omega) ⟨j+1,by omega⟩ hm he (by omega) haug
 
-theorem no_power_of_two (a u m t : ℕ) (ha : 0<a) (hu : 0<u) (hm : 0<m) :
-    (∑ i ∈ range (u+1), (a+i)^m) ≠ 2^t := by
+/-- Any arithmetic progression with positive initial term, odd positive step,
+and at least two terms has an odd factor in the sum of its positive like powers. -/
+theorem no_power_of_two (a d u m t : ℕ) (ha : 0 < a) (hd : Odd d)
+    (hu : 0 < u) (hm : 0 < m) : (∑ i ∈ range (u+1), (a+i*d)^m) ≠ 2^t := by
   rcases Nat.even_or_odd m with he | ho
-  · exact even_exponent_all a u m t ha hu hm he
-  · exact odd_exponent a u m t ha hu ho
+  · exact even_exponent_ap a d u m t ha hd hu hm he
+  · exact odd_exponent_ap a d u m t ha hd hu ho
 
-end ConsecutivePowers
+end OddStride
 
 theorem OMA.solution : type_of% @OMA.S_mo_348186.main := by
-  intro n u m t hn hu hm _
-  exact ConsecutivePowers.no_power_of_two n u m t hn hu hm
+  intro a u m t ha hu hm _
+  simpa only [Nat.mul_one] using OddStride.no_power_of_two a 1 u m t ha (by decide) hu hm
