@@ -155,6 +155,7 @@ private def determinant (a b c d : U) : ZMod 2 :=
   a.cw*b.cz*c.cx*d.cy +
   a.cw*b.cz*c.cy*d.cx
 
+set_option maxHeartbeats 2000000 in
 theorem pentagon_value (s : Fin 5 → Bool) (a b c d : U) :
     pentagon s a b c d = topOnly (determinant a b c d) := by
   have h0 : bracket (bracket (bracket a b) c) d = topOnly (bracket (bracket (bracket a b) c) d).ctop := by
