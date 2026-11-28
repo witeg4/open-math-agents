@@ -136,7 +136,7 @@ open Classical in
 noncomputable def badWindow (k q s m : ℕ) (τ η : ℝ) : Finset ℕ :=
   (range m).filter fun i ↦ NearBad k q (s+i) τ η
 
-private lemma shifted_count {k q D h : ℕ} (hk : 3≤k) (hq : 2≤q) (hD : 1≤D)
+theorem shifted_count {k q D h : ℕ} (hk : 3≤k) (hq : 2≤q) (hD : 1≤D)
     {τ η : ℝ} (hp : 0<τ) (small : τ≤1/4) (mesh : 1/(q:ℝ)^h≤τ)
     (large : 2≤(D:ℝ)*η) (budget : ((D:ℝ)+1)*(5*τ)≤η) (s m : ℕ) :
     (badWindow k q s m τ η).card ≤ h+(RankinWindows.exceptions k q s m h τ).card := by

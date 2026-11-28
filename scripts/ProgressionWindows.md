@@ -22,3 +22,15 @@ Thus an exceptional scale forces a density drop of at least τ across h exponent
 ## Verification
 
 Build the dependencies of `RothAPWindows.lean` first, then compile `ProgressionWindows.lean` in the same directory using Lean 4.33.1 and the event formal-conjectures pin. `window_cap` handles the change between [0,L) and [1,L]. `near_forces_loss` is the finite implication, `uniform_count` is the quantitative estimate, and `upper_Banach_density_zero` gives the moving-window limit. [Build notes and affine-window argument](./RothAPWindows.md)
+
+## Accuracy that improves with window length
+
+For a nonnegative integer b, take discrepancy tolerance η=2^(−b) and near-extremality tolerance τ=1/(15·4^b). There are constants U,V depending on k,q,t alone such that, uniformly in the start of a window of length m, the number of exceptional exponents is at most
+
+```
+(2b+4) [1 + 15·4^b (U+V·m^(1/(t+1)))].
+```
+
+Choose D=2·2^b in the complement argument and compare scales separated by h=2b+4. Then q^h≥16·4^b and (D+1)5τ≤η, which gives the precise count above. The Lean theorem is `ProgressionPrecision.precision_count`.
+
+Consequently, if 0<β<(1−1/(t+1))/2, setting b=floor(β log₂ m) gives an exceptional fraction O((1+log m)m^(2β+1/(t+1)−1)), tending to zero as m grows. The tolerance is at most 2m^(−β). The conclusion includes all sets whose relative shortfall meets the stated τ and every arithmetic progression simultaneously.
