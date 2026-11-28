@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "erdos142-periodic"))
 from periodic_search import Formula, progression_rows
+from prefix_counts import prefix_formula
 
 
 def cases(gap, weight, caps):
@@ -65,6 +66,7 @@ def main():
     parser.add_argument("checker", type=Path)
     parser.add_argument("workdir", type=Path)
     parser.add_argument("--seconds", type=int, default=120)
+    parser.add_argument("--manifest", type=Path, help="Select each case's recorded encoding and verify its input hash.")
     args = parser.parse_args()
     caps = read_table(args.table)
     folder = args.workdir / f"weight-{args.weight}-gap-{args.gap}"
@@ -77,10 +79,24 @@ def main():
             item = json.loads(line)
             checked[item["left"], item["target"]] = item["sha256"]
     needed = set(cases(args.gap, args.weight, caps))
+    expected = {}
+    if args.manifest:
+        for line in args.manifest.read_text().splitlines():
+            row = json.loads(line)
+            key = row["left"], row["target"]
+            if key in expected or row["gap"] != args.gap or row.get("weight", args.weight) != args.weight:
+                raise ValueError("Invalid manifest case.")
+            expected[key] = row
+        if set(expected) != needed:
+            raise ValueError("Manifest case coverage mismatch.")
     misses = []
     for left, quota in sorted(needed):
-        data = formula(args.gap, args.weight, left, quota, caps).dimacs().encode()
+        record = expected.get((left, quota), {})
+        encoder = {"quota": formula, "prefix": prefix_formula}[record.get("encoding", "quota")]
+        data = encoder(args.gap, args.weight, left, quota, caps).dimacs().encode()
         digest = hashlib.sha256(data).hexdigest()
+        if record and record["sha256"] != digest:
+            raise ValueError(f"Manifest hash mismatch for {left}, {quota}.")
         if (left, quota) in checked:
             if checked[left, quota] != digest:
                 raise ValueError(f"Input hash changed for {left}, {quota}.")
