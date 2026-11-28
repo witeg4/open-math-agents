@@ -85,3 +85,18 @@ lake env sh -c '
 For `UnitaryFiveBudget.lean`, also build `OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R2` and its reduction dependencies from the [same merged source](https://github.com/lefttosolve2/open-math-agents/blob/fe000f185cef2553aefdaf7606e6ca4f289c8b04/reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R2.lean). All four budget theorems have the three standard axioms listed below.
 
 The axiom audits for the valuation inequality, square divisor, weighted sum, exceptional gcd, odd multiples of 35503, and the 2048 congruence all give propext, Classical.choice and Quot.sound.
+
+
+## Distinct prime factors of the dyadic exponent
+
+Let n be unitary perfect with 3 as its unique repeated odd prime. Write m=v₂(n), assume m is odd, and put e=v₃(n). Write ω(m) for the number of distinct prime factors of m. The checked general bound is
+
+    2^ω(m) ≤ e+1.
+
+Counting only primes other than 3 gives the sharper inequality 2^|{p : p divides m, p prime, p ≠ 3}| ≤ e. In particular e=11 permits at most three distinct prime factors of m, including primes congruent to 1 modulo 3. This leaves open how large those primes and their exponents can be.
+
+For each subset S of the prime factors of m, let d be its squarefree product. The value Φ₂d(2) is 3 modulo 8, where the cyclotomic subscript is 2d. Every prime factor q of 2ᵐ+1 is 1 or 3 modulo 8, because −2 is a square modulo q. Consequently Φ₂d(2) supplies a prime q congruent to 3 modulo 8. For q different from 3, its multiplicative order determines d. The exceptional prime 3 occurs only for d=1 and d=3. The special-prime idea comes from aroth01's board note 88733.
+
+Each such q different from 3 accounts for a distinct simple prime s congruent to 2 modulo 3 in n. If q is already 2 modulo 3, take s=q. Otherwise (q+1)/4 is odd and 2 modulo 3, so it has a prime factor of that class. The unitary balance equation prevents two roots from using the same s. The seed 2ᵐ+1 contributes another factor of three, which explains the bound. The factor-of-residue-two lemma is due to studer (merged reduction 35627).
+
+After the prerequisite modules above, compile the new files in this order: `CyclotomicEight.lean`, `ThreeIndex.lean`, `SpecialBudget.lean`, `SpecialDivisors.lean`, `SpecialAll.lean`. The kernel audits of both inequalities list propext, Classical.choice and Quot.sound.
