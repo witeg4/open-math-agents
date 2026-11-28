@@ -48,6 +48,12 @@ Let Ω count prime factors of m that are either 3 or 2 modulo 3, with multiplici
 
 For v₃(n)=5 it gives Ω≤4. In particular, if m=dᵏ with d prime and d≡2 modulo 3, then k≤4. If 5 and 11 both divide n and 5 does not divide m, the stronger bound is Ω≤2. Indeed, 5 cannot divide 2ᵐ+1 for odd m, and 11 can divide it only when 5 divides m, since −2 has order 5 modulo 11. The successors of 5 and 11 therefore account for two further factors of 3. This last bound explicitly assumes the two indicated divisibilities of n.
 
+## Three bounds in the exponent-seven branch
+
+Keep m odd and let 3 be the only repeated odd prime of n, now with v₃(n)=7. The same multiplicity count Ω satisfies Ω≤4 unconditionally, Ω≤3 if 7 divides m, and Ω≤1 if 13 divides m.
+
+The fixed factorization 3⁷+1=4·547 forces 547, whose successor supplies 137. In turn 137 supplies 23. The latter two primes cannot also divide 2ᵐ+1, and their successors contribute two factors of 3. If 7 divides m, the seed contains 43; its successor supplies 11 and accounts for another factor of 3 through 11+1. If 13 divides m, the seed contains 2731. The chain through 683, 19, and 5 accounts for three further factors of 3 through 684 and 6. These conclusions apply to the parent statement without assuming a computational survivor classification.
+
 ## Check
 
 Use the event formal-conjectures pin `9097e2f90e66d2f6244209cb1c07f7120d17ec53` with Lean 4.33.1. Place the Lean files in a folder `src` inside that checkout. Build `FormalConjectures.ErdosProblems.«1052»` and the event module `OMAReductions.R_Erdos1052_erdos_1052_R1` first. The latter module's source is [the merged reduction](../../reductions/Erdos1052.erdos_1052.R1.lean).
@@ -55,7 +61,7 @@ Use the event formal-conjectures pin `9097e2f90e66d2f6244209cb1c07f7120d17ec53` 
 ```sh
 lake env sh -c '
   export LEAN_PATH=src:"$LEAN_PATH"
-  for mod in UnitaryExponent UnitaryBalance UnitaryFermat UnitaryEleven UnitaryCyclo UnitaryFiveBudget
+  for mod in UnitaryExponent UnitaryBalance UnitaryFermat UnitaryEleven UnitaryCyclo UnitaryFiveBudget UnitarySevenBudget
   do
     lean --root=src -o "src/$mod.olean" "src/$mod.lean" || exit 1
   done
