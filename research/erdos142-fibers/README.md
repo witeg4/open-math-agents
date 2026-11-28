@@ -28,6 +28,8 @@ Every five-term progression either lies within one class or meets all five. The 
 
 The projection and downward-closure method follows @jacklarmer. This implementation precomputes unions for groups of five sites before looping over the third dense mask. A separate fixed-triple check inverts the order of the last two choices, enumerating D explicitly and testing sparse subsets directly. It agreed on 960 checks spanning all five sparse residues and sizes two through seven, including the positive control. The reported upper bound is a computational exhaustion using tabulated r₅(115).
 
+The current solver can also exclude a group of triples in one test. It partitions each of A, B and C into disjoint groups of full masks. It selects only the sites common to every member of a group and searches for D and E. Every valid completion of a full triple would also complete these smaller masks, so a failed group test excludes the entire Cartesian product. A successful group test is followed by checks on full masks before any witness is accepted. Skipped groups contribute their exact product size to the coverage counter. An independent check enumerated all candidates in 120 restricted searches, including three feasible controls, and agreed in every case. The run establishing the minimum-seven result used the preceding solver, which visited each full triple. [Source and manifest for the original run](https://github.com/witeg4/open-math-agents/tree/d21cca9fce5636cab3e1422c9aa430cf02e3dc4a/research/erdos142-fibers)
+
 ## Reproduce
 
 From this directory with Python 3 and a C++17 compiler, run
@@ -36,6 +38,8 @@ From this directory with Python 3 and a C++17 compiler, run
 python3 search.py 6 /tmp/ap117-six
 c++ -O3 -std=c++17 audit.cpp -o /tmp/ap117-six/audit
 (cd /tmp/ap117-six && ./audit)
+c++ -O3 -std=c++17 audit_groups.cpp -o /tmp/ap117-six/audit_groups
+(cd /tmp/ap117-six && ./audit_groups)
 ```
 
 The search generates all required masks from scratch and verifies the reported class sizes, first-mask bounds and expected number of dense triples for every profile. Its per-case logs support resumption. The aggregate `coverage-six.csv` gives the completed search counts. For minimum seven run `python3 search.py 7 /tmp/ap117-seven`, compile the audit into that directory and run `./audit --seven` there. The completed manifest is `coverage-seven.csv`. Passing 3, 4 or 5 instead of 6 reproduces the smaller minima. Minima 0–2 are impossible because the four largest class capacities sum to 66.

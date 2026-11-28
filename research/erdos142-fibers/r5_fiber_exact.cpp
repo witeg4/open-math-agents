@@ -9,6 +9,7 @@
 #include <numeric>
 #include <string>
 #include <vector>
+#include <unordered_map>
 using Bits = uint32_t;
 constexpr Bits one(int i) { return Bits(1) << i; }
 int count(Bits x) { return __builtin_popcount(x); }
@@ -28,6 +29,55 @@ struct Domain {
 struct Cross {
   int a, b, c, d, e;
 };
+
+struct MaskGroup {
+  Bits common;
+  std::vector<Bits> members;
+};
+
+template <typename Visit>
+void visitSubsets(Bits mask, bool removePair, Visit visit) {
+  for (Bits remaining = mask; remaining; remaining &= remaining - 1) {
+    Bits firstBit = remaining & -remaining;
+    if (removePair) {
+      for (Bits later = remaining ^ firstBit; later; later &= later - 1)
+        visit(mask ^ firstBit ^ (later & -later));
+    } else {
+      visit(mask ^ firstBit);
+    }
+  }
+}
+
+// Assign each full mask to one frequently occurring subset. The intersection
+// is a relaxation of every member, irrespective of how the group was chosen.
+std::vector<MaskGroup> groupMasks(const std::vector<Bits> &masks, size_t start,
+                                 size_t stop, bool removePair) {
+  std::unordered_map<Bits, int> frequency;
+  for (size_t i = start; i < stop; ++i)
+    visitSubsets(masks[i], removePair, [&](Bits key) { ++frequency[key]; });
+
+  std::unordered_map<Bits, size_t> indices;
+  std::vector<MaskGroup> groups;
+  for (size_t i = start; i < stop; ++i) {
+    Bits mask = masks[i], best = mask;
+    int score = 0;
+    visitSubsets(mask, removePair, [&](Bits key) {
+      int occurrences = frequency.at(key);
+      if (occurrences > score || (occurrences == score && key < best)) {
+        best = key;
+        score = occurrences;
+      }
+    });
+    auto entry = indices.emplace(best, groups.size());
+    if (entry.second)
+      groups.push_back({mask, {}});
+    auto &group = groups[entry.first->second];
+    group.common &= mask;
+    group.members.push_back(mask);
+  }
+  return groups;
+}
+
 struct Solver {
   std::array<int, 5> weights;
   std::vector<Domain> dense;
@@ -116,57 +166,97 @@ struct Solver {
     // sites in the fourth fiber for each possible site of the sparse fiber.
     using Vec = std::array<Bits, 24>;
     std::array<std::array<Vec, 32>, 5> table{};
-    for (size_t ai = start; ai < std::min(stop, dense[0].masks.size()); ++ai) {
-      Bits a = dense[0].masks[ai];
-      for (Bits b : dense[1].masks) {
-        std::array<Vec, 24> rows{};
-        for (const auto &ap : crosses)
-          if ((a & one(ap.a)) && (b & one(ap.b)))
-            rows[ap.c][ap.e] |= one(ap.d);
-        for (int g = 0; g < 5; ++g)
-          for (int sub = 1; sub < 32; ++sub) {
-            int ci = 5 * g + first(sub);
-            auto &out = table[g][sub];
-            const auto &old = table[g][sub & (sub - 1)];
-            if (ci >= dense[2].length) {
-              out = old;
-              continue;
-            }
-            for (int e = 0; e < sparse.length; ++e)
-              out[e] = old[e] | rows[ci][e];
+
+
+
+    const auto aGroups = groupMasks(dense[0].masks, start,
+                                    std::min(stop, dense[0].masks.size()), false);
+    const auto bGroups = groupMasks(dense[1].masks, 0, dense[1].masks.size(), false);
+    const auto cGroups = groupMasks(dense[2].masks, 0, dense[2].masks.size(), true);
+    auto prepare = [&](Bits a, Bits b) {
+      std::array<Vec, 24> rows{};
+      for (const auto &ap : crosses)
+        if ((a & one(ap.a)) && (b & one(ap.b)))
+          rows[ap.c][ap.e] |= one(ap.d);
+      for (int g = 0; g < 5; ++g)
+        for (int sub = 1; sub < 32; ++sub) {
+          int ci = 5 * g + first(sub);
+          auto &out = table[g][sub];
+          const auto &old = table[g][sub & (sub - 1)];
+          if (ci >= dense[2].length) {
+            out = old;
+            continue;
           }
-        for (Bits c : dense[2].masks) {
-          ++triples;
-          const auto &v0 = table[0][c & 31], &v1 = table[1][(c >> 5) & 31],
-                     &v2 = table[2][(c >> 10) & 31],
-                     &v3 = table[3][(c >> 15) & 31],
-                     &v4 = table[4][(c >> 20) & 31];
-          Vec rules{};
           for (int e = 0; e < sparse.length; ++e)
-            rules[e] = v0[e] | v1[e] | v2[e] | v3[e] | v4[e];
-          Bits required = sparse.residue < 2 ? (one(0) | one(23)) : 0;
-          Bits forced = required ? rules[0] | rules[23] : 0;
-          if (!possible[forced])
-            continue;
-          Bits sites = 0;
-          for (int e = 0; e < sparse.length; ++e)
-            if (possible[forced | rules[e]])
-              sites |= one(e);
-          if (count(sites) < sparse.weight)
-            continue;
-          ++viable;
-          if (chooseSparse(sites & ~required, required,
-                           sparse.weight - count(required), forced, rules)) {
-            solution[dense[0].residue] = a;
-            solution[dense[1].residue] = b;
-            solution[dense[2].residue] = c;
-            return true;
+            out[e] = old[e] | rows[ci][e];
+        }
+    };
+    auto complete = [&](Bits c, bool relaxed) {
+      const auto &v0 = table[0][c & 31], &v1 = table[1][(c >> 5) & 31],
+                 &v2 = table[2][(c >> 10) & 31],
+                 &v3 = table[3][(c >> 15) & 31],
+                 &v4 = table[4][(c >> 20) & 31];
+      Vec rules{};
+      for (int e = 0; e < sparse.length; ++e)
+        rules[e] = v0[e] | v1[e] | v2[e] | v3[e] | v4[e];
+      Bits required = sparse.residue < 2 ? (one(0) | one(23)) : 0;
+      Bits forced = required ? rules[0] | rules[23] : 0;
+      if (!possible[forced])
+        return false;
+      Bits sites = 0;
+      for (int e = 0; e < sparse.length; ++e)
+        if (possible[forced | rules[e]])
+          sites |= one(e);
+      if (count(sites) < sparse.weight)
+        return false;
+      if (!relaxed)
+        ++viable;
+      return chooseSparse(sites & ~required, required,
+                       sparse.weight - count(required), forced, rules);
+    };
+
+    size_t seen = 0;
+    for (const auto &ag : aGroups) {
+      for (const auto &bg : bGroups) {
+        const uint64_t pairs = ag.members.size() * bg.members.size();
+        std::vector<size_t> candidates;
+        bool screenPairs = pairs >= 3;
+        if (screenPairs)
+          prepare(ag.common, bg.common);
+        for (size_t j = 0; j < cGroups.size(); ++j) {
+          if (!screenPairs || complete(cGroups[j].common, true))
+            candidates.push_back(j);
+          else
+            triples += pairs * cGroups[j].members.size();
+        }
+        if (candidates.empty())
+          continue;
+        for (Bits a : ag.members) {
+          for (Bits b : bg.members) {
+            prepare(a, b);
+            for (size_t j : candidates) {
+              const auto &cg = cGroups[j];
+              if (cg.members.size() >= 4 && !complete(cg.common, true)) {
+                triples += cg.members.size();
+                continue;
+              }
+              for (Bits c : cg.members) {
+                ++triples;
+                if (complete(c, false)) {
+                  solution[dense[0].residue] = a;
+                  solution[dense[1].residue] = b;
+                  solution[dense[2].residue] = c;
+                  return true;
+                }
+              }
+            }
           }
         }
       }
-      if ((ai - start + 1) % 10 == 0)
-        std::cout << "first masks " << ai + 1 << " triples " << triples
-                  << std::endl;
+      size_t next = seen + ag.members.size();
+      if (next / 20 > seen / 20)
+        std::cout << "first masks " << next << " triples " << triples << std::endl;
+      seen = next;
     }
     return false;
   }
