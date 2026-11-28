@@ -31,3 +31,11 @@ natural numbers.
 Base-p digit constructions for long progressions have a history going back
 to Szekeres. For the fixed omitted digit construction and its context see
 [Three-color van der Waerden numbers grow super-exponentially](https://arxiv.org/abs/2606.02541).
+
+## At the scale log N comparable to k log k
+
+Write D=r_k(N)/N. Keeping the digit retention multiplicative gives, for every prime p≤k and N≥1,
+$$D\ge \exp\!\left(-\frac{\log N/\log p+1}{p-1}\right).$$
+Bertrand's postulate gives the same expression with k/2 in place of p for all k≥4.
+
+Thus if k tends to infinity and log N/(k log k) tends to a finite rate L, the density has lower limit at least exp(-2L). For prime progression lengths the lower limit is at least exp(-L). Both estimates apply along arbitrary sequences of positive interval sizes. These are one-sided density estimates. The proof is in `ProgressionCritical.lean`, which imports the adjacent `Erdos142Digits.lean`. Compile the latter first and include its object directory in the Lean search path.
