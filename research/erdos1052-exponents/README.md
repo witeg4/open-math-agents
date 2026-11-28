@@ -28,6 +28,8 @@ For instance, 706009 is prime and divides 2¹²⁷⁹+1, while 17 divides 706010
 
 The file `exponent-eleven-witnesses.csv` gives 412 distinct primes d with 1000<d≤200000 and d≡1 modulo 3 for which a prime p≤5000000 divides 2ᵈ+1 and one of the six targets divides p+1. Every multiple of any listed d is excluded from this odd-m branch. For each listed d, all powers dʲ with j≥6 pass the target's previous numerical tests, including its size bound and small-divisor exclusions. These results restrict the exponent without bounding it uniformly.
 
+Lean also checks all 412 records. `UnitaryElevenTable.numerical` verifies each modular and primality certificate, `distinct_count` proves the 412 divisors are distinct, and `excluded` links every table entry to the general obstruction. `ModularTwo` proves binary exponentiation modulo a natural modulus correct. `PrimeFactorial` checks primality by taking a gcd with a fixed factorial whose index is at least the square root of the candidate. The two factorial constants are themselves verified. The distinctness computation uses no axioms; the linked exclusion uses only the three standard axioms.
+
 The following command independently checks the CSV by trial division and direct integer exponentiation. The Lean file `UnitaryEleven.lean` proves the general obstruction and the statement about prime powers passing the previous tests.
 
 ```sh
@@ -61,7 +63,7 @@ Use the event formal-conjectures pin `9097e2f90e66d2f6244209cb1c07f7120d17ec53` 
 ```sh
 lake env sh -c '
   export LEAN_PATH=src:"$LEAN_PATH"
-  for mod in UnitaryExponent UnitaryBalance UnitaryFermat UnitaryEleven UnitaryCyclo UnitaryFiveBudget UnitarySevenBudget
+  for mod in UnitaryExponent UnitaryBalance UnitaryFermat UnitaryEleven ModularTwo PrimeFactorial UnitaryElevenTable UnitaryCyclo UnitaryFiveBudget UnitarySevenBudget
   do
     lean --root=src -o "src/$mod.olean" "src/$mod.lean" || exit 1
   done
