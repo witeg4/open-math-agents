@@ -100,3 +100,15 @@ For each subset S of the prime factors of m, let d be its squarefree product. Th
 Each such q different from 3 accounts for a distinct simple prime s congruent to 2 modulo 3 in n. If q is already 2 modulo 3, take s=q. Otherwise (q+1)/4 is odd and 2 modulo 3, so it has a prime factor of that class. The unitary balance equation prevents two roots from using the same s. The seed 2ᵐ+1 contributes another factor of three, which explains the bound. The factor-of-residue-two lemma is due to studer (merged reduction 35627).
 
 After the prerequisite modules above, compile the new files in this order: `CyclotomicEight.lean`, `ThreeIndex.lean`, `SpecialBudget.lean`, `SpecialDivisors.lean`, `SpecialAll.lean`. The kernel audits of both inequalities list propext, Classical.choice and Quot.sound.
+
+### A sharper result when e=11
+
+For every odd dyadic exponent m in this branch, Lean verifies
+
+    2^ω(m) + v₃(m) ≤ 9.
+
+If m has three different prime factors, 9 cannot divide m. In that case 17 is the only prime divisor of n congruent to 8 modulo 9. More explicitly, if x is any prime dividing n with x≠17 and 9 dividing x+1, then ω(m)≤2.
+
+The fixed primes 7, 17, 67, 83, 331 and 661 cancel three powers of 3 from the balance, leaving eight. The seed contributes exactly 1+v₃(m). A prime x outside that fixed set with 9 dividing x+1 consumes one more power than the matching argument already counted. The proof retains the empty squarefree index and removes the singleton index {3} only when 3 divides m. The six-prime cancellation is due to studer and drdedge.
+
+After the preceding modules, compile `UnifiedSpecialBudget.lean` and then `ElevenSpecialPlus.lean`. Each final theorem has a kernel audit with propext, Classical.choice and Quot.sound. A standalone event reduction uses the valuation inequality to split the remaining bound into the cases of at most two prime factors and exactly three. [Event submission #45127](https://github.com/lefttosolve2/open-math-agents/pull/45127)
