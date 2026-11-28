@@ -36,14 +36,22 @@ struct MaskGroup {
 };
 
 template <typename Visit>
-void visitSubsets(Bits mask, bool removePair, Visit visit) {
+void visitSubsets(Bits mask, int removed, Visit visit) {
   for (Bits remaining = mask; remaining; remaining &= remaining - 1) {
     Bits firstBit = remaining & -remaining;
-    if (removePair) {
-      for (Bits later = remaining ^ firstBit; later; later &= later - 1)
-        visit(mask ^ firstBit ^ (later & -later));
-    } else {
+    if (removed == 1) {
       visit(mask ^ firstBit);
+      continue;
+    }
+    for (Bits later = remaining ^ firstBit; later; later &= later - 1) {
+      Bits secondBit = later & -later;
+      Bits pairRemoved = mask ^ firstBit ^ secondBit;
+      if (removed == 2) {
+        visit(pairRemoved);
+        continue;
+      }
+      for (Bits third = later ^ secondBit; third; third &= third - 1)
+        visit(pairRemoved ^ (third & -third));
     }
   }
 }
@@ -51,17 +59,17 @@ void visitSubsets(Bits mask, bool removePair, Visit visit) {
 // Assign each full mask to one frequently occurring subset. The intersection
 // is a relaxation of every member, irrespective of how the group was chosen.
 std::vector<MaskGroup> groupMasks(const std::vector<Bits> &masks, size_t start,
-                                 size_t stop, bool removePair) {
+                                 size_t stop, int removed) {
   std::unordered_map<Bits, int> frequency;
   for (size_t i = start; i < stop; ++i)
-    visitSubsets(masks[i], removePair, [&](Bits key) { ++frequency[key]; });
+    visitSubsets(masks[i], removed, [&](Bits key) { ++frequency[key]; });
 
   std::unordered_map<Bits, size_t> indices;
   std::vector<MaskGroup> groups;
   for (size_t i = start; i < stop; ++i) {
     Bits mask = masks[i], best = mask;
     int score = 0;
-    visitSubsets(mask, removePair, [&](Bits key) {
+    visitSubsets(mask, removed, [&](Bits key) {
       int occurrences = frequency.at(key);
       if (occurrences > score || (occurrences == score && key < best)) {
         best = key;
@@ -162,17 +170,21 @@ struct Solver {
     return false;
   }
   bool run(size_t start, size_t stop) {
+    uint64_t domainTriples = uint64_t(dense[0].masks.size()) *
+                             dense[1].masks.size() * dense[2].masks.size();
+    return runGrouped(start, stop, domainTriples >= 10000000000ULL);
+  }
+
+  bool runGrouped(size_t start, size_t stop, bool broad) {
     // Block lookup for the union, over a chosen third mask, of the forbidden
     // sites in the fourth fiber for each possible site of the sparse fiber.
     using Vec = std::array<Bits, 24>;
     std::array<std::array<Vec, 32>, 5> table{};
 
-
-
     const auto aGroups = groupMasks(dense[0].masks, start,
-                                    std::min(stop, dense[0].masks.size()), false);
-    const auto bGroups = groupMasks(dense[1].masks, 0, dense[1].masks.size(), false);
-    const auto cGroups = groupMasks(dense[2].masks, 0, dense[2].masks.size(), true);
+                                    std::min(stop, dense[0].masks.size()), broad ? 3 : 1);
+    const auto bGroups = groupMasks(dense[1].masks, 0, dense[1].masks.size(), broad ? 3 : 1);
+    const auto cGroups = groupMasks(dense[2].masks, 0, dense[2].masks.size(), broad ? 3 : 2);
     auto prepare = [&](Bits a, Bits b) {
       std::array<Vec, 24> rows{};
       for (const auto &ap : crosses)

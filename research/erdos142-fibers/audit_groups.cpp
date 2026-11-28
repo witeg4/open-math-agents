@@ -50,14 +50,14 @@ int main() {
           if (possible)
             break;
         }
-        uint64_t before = search.triples;
-        bool found = search.run(0, search.dense[0].masks.size());
-        assert(found == possible);
-        if (!found)
-          assert(search.triples - before == 512);
-        if (trial == 0 && sparse == 3 && weight == 2)
-          assert(found);
-        found ? ++yes : ++no;
+        for (bool broad : {false, true}) {
+          uint64_t before = search.triples;
+          bool found = search.runGrouped(0, search.dense[0].masks.size(), broad);
+          assert(found == possible);
+          if (!found) assert(search.triples - before == 512);
+          if (trial == 0 && sparse == 3 && weight == 2) assert(found);
+          found ? ++yes : ++no;
+        }
       }
     }
   }
