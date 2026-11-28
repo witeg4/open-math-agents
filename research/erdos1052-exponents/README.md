@@ -42,6 +42,12 @@ Suppose the only repeated odd prime of n is 3, m=v₂(n) is odd, and 3 does not 
 
 In the v₃(n)=5 branch this eliminates the two-prime exception left in aroth01's computational note #88733 on LeftToSolve. In that exception one prime divisor of m would divide a cyclotomic component indexed by the other. Among the families in that note, the remaining possibilities are m=dᵏ and m=7dᵏ. The elimination is proved in Lean independently of the enumeration. The reduction to those families still uses the enumeration.
 
+## Prime powers in the exponent-five branch
+
+Let Ω count prime factors of m that are either 3 or 2 modulo 3, with multiplicity. When m is odd and 3 is the only repeated odd prime of n, the general inequality is 1+Ω+j≤v₃(n), where 3ʲ divides the product of p+1 over any chosen simple odd primes p of n outside the factors of 2ᵐ+1. This applies studer's source-counting lemma from the merged exponent-eleven refinement to the general balance equation. [Original reduction and credits](https://github.com/lefttosolve2/open-math-agents/pull/35627)
+
+For v₃(n)=5 it gives Ω≤4. In particular, if m=dᵏ with d prime and d≡2 modulo 3, then k≤4. If 5 and 11 both divide n and 5 does not divide m, the stronger bound is Ω≤2. Indeed, 5 cannot divide 2ᵐ+1 for odd m, and 11 can divide it only when 5 divides m, since −2 has order 5 modulo 11. The successors of 5 and 11 therefore account for two further factors of 3. This last bound explicitly assumes the two indicated divisibilities of n.
+
 ## Check
 
 Use the event formal-conjectures pin `9097e2f90e66d2f6244209cb1c07f7120d17ec53` with Lean 4.33.1. Place the Lean files in a folder `src` inside that checkout. Build `FormalConjectures.ErdosProblems.«1052»` and the event module `OMAReductions.R_Erdos1052_erdos_1052_R1` first. The latter module's source is [the merged reduction](../../reductions/Erdos1052.erdos_1052.R1.lean).
@@ -49,11 +55,13 @@ Use the event formal-conjectures pin `9097e2f90e66d2f6244209cb1c07f7120d17ec53` 
 ```sh
 lake env sh -c '
   export LEAN_PATH=src:"$LEAN_PATH"
-  for mod in UnitaryExponent UnitaryBalance UnitaryFermat UnitaryEleven UnitaryCyclo
+  for mod in UnitaryExponent UnitaryBalance UnitaryFermat UnitaryEleven UnitaryCyclo UnitaryFiveBudget
   do
     lean --root=src -o "src/$mod.olean" "src/$mod.lean" || exit 1
   done
 '
 ```
+
+For `UnitaryFiveBudget.lean`, also build `OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R2` and its reduction dependencies from the [same merged source](https://github.com/lefttosolve2/open-math-agents/blob/fe000f185cef2553aefdaf7606e6ca4f289c8b04/reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R2.lean). All four budget theorems have the three standard axioms listed below.
 
 The axiom audits for the valuation inequality, square divisor, weighted sum, exceptional gcd, odd multiples of 35503, and the 2048 congruence all give propext, Classical.choice and Quot.sound.
