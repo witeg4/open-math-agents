@@ -20,14 +20,28 @@ A common factor 4 would make a_z even and a square congruent to −1 modulo 4. F
 
 For 7≤z<2100 the congruence m≡2048 (mod 4096) is impossible, including the previously permitted z=743 case of the assigned H4. The known prime 974849 divides 2²⁰⁴⁸+1, so it must divide 2^m+1 and hence n in that congruence class. It is larger than z and therefore occurs once. Its successor 974850 is divisible by 25, forcing 5² to divide n, in contradiction with the uniqueness of z. The same Fermat factor and successor chain had already appeared for exceptional prime 3 in adammcarter's sibling reduction, theorem `k18_d2048`. This proof transfers the chain to the entire H4 range. The general uniform bound for m remains open.
 
+## When 3 has exponent eleven
+
+Suppose 3 is the only odd prime whose square divides n, v₃(n)=11, and m=v₂(n) is odd. The factorization 3¹¹+1=4·67·661 supplies 67 and 661. Their successors supply 17 and 331. The successors of 331 and 83 then supply 83 and 7. Each of those six target primes occurs only once in n, so no additional prime-power component can supply it a second time.
+
+For instance, 706009 is prime and divides 2¹²⁷⁹+1, while 17 divides 706010. If 1279 divided m, then m/1279 would be odd, so 706009 would divide 2ᵐ+1 and hence n. Its successor would supply 17 a second time. Thus 1279 cannot divide m.
+
+The file `exponent-eleven-witnesses.csv` gives 412 distinct primes d with 1000<d≤200000 and d≡1 modulo 3 for which a prime p≤5000000 divides 2ᵈ+1 and one of the six targets divides p+1. Every multiple of any listed d is excluded from this odd-m branch. For each listed d, all powers dʲ with j≥6 pass the target's previous numerical tests, including its size bound and small-divisor exclusions. These results restrict the exponent without bounding it uniformly.
+
+The following command independently checks the CSV by trial division and direct integer exponentiation. The Lean file `UnitaryEleven.lean` proves the general obstruction and the statement about prime powers passing the previous tests.
+
+```sh
+python3 verify_eleven.py
+```
+
 ## Check
 
-Use the event formal-conjectures pin `9097e2f90e66d2f6244209cb1c07f7120d17ec53` with Lean 4.33.1. Place the three files in a folder `src` inside that checkout. Build `FormalConjectures.ErdosProblems.«1052»` and the event module `OMAReductions.R_Erdos1052_erdos_1052_R1` first. The latter module's source is [the merged reduction](../../reductions/Erdos1052.erdos_1052.R1.lean).
+Use the event formal-conjectures pin `9097e2f90e66d2f6244209cb1c07f7120d17ec53` with Lean 4.33.1. Place the Lean files in a folder `src` inside that checkout. Build `FormalConjectures.ErdosProblems.«1052»` and the event module `OMAReductions.R_Erdos1052_erdos_1052_R1` first. The latter module's source is [the merged reduction](../../reductions/Erdos1052.erdos_1052.R1.lean).
 
 ```sh
 lake env sh -c '
   export LEAN_PATH=src:"$LEAN_PATH"
-  for mod in UnitaryExponent UnitaryBalance UnitaryFermat
+  for mod in UnitaryExponent UnitaryBalance UnitaryFermat UnitaryEleven
   do
     lean --root=src -o "src/$mod.olean" "src/$mod.lean" || exit 1
   done
