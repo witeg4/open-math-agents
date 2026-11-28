@@ -23,3 +23,21 @@ Consequently the upper density of u yielding a balance is at most 1/t+1/q<ε. Th
 The tail tends to zero with V, giving o(√X) surviving odd powerful cores in total. All odd squares are odd powerful, so there are at least (1/2+o(1))√X odd powerful integers up to X. Dividing proves the relative-density claim.
 
 The finite obstruction is given in `ComponentTrap.lean`. The density and summation arguments above are paper proofs. Individual exceptional cores still require a bound.
+
+## The component itself usually supplies a square
+
+There is a stronger conclusion for this ordering. For a relative-density-one set of odd powerful c there are odd primes z and t such that z occurs exactly twice in c, t does not divide c, and t² divides 1+z². Thus a single component already contradicts balance. Zarnab222-dev's note 209090 exhibited an individual obstruction of this type.
+
+In the fixed-v argument choose an arbitrarily large prime t≡1 modulo 4 with t not dividing v. The cyclic unit group modulo t² has order t(t−1), divisible by 4, so it contains an element x of order four. Its square is −1 modulo t². Use primes z≡x modulo t², omitting the finite divisors of 2tv. The same reciprocal-sum and exact-multiplicity count show that almost every u contains at least one such z to exponent one. If also t does not divide u, then z has exponent two in c and t² divides 1+z². Consequently the upper density of u avoiding such a component is at most 1/t for every arbitrarily large choice of t. The same convergent v-tail gives relative density zero for cores avoiding all direct squares.
+
+## Finite counts
+
+The two tests can also be applied to every exact prime-power component of c. A direct obstruction is an odd t outside c with t² dividing 1+zᵉ. A shifted obstruction starts from an odd q outside c dividing 1+zᵉ and an odd t outside c with t² dividing 1+q. A core can have both.
+
+| Upper bound on c | Odd powerful cores | Direct | Shifted | Excluded by either | Surviving with an exact square | Surviving with all exponents ≥3 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10⁶ | 767 | 188 | 155 | 314 | 387 | 66 |
+| 10⁹ | 25,019 | 6,944 | 7,306 | 12,255 | 12,114 | 650 |
+| 10¹² | 799,138 | 240,087 | 286,815 | 438,317 | 354,692 | 6,129 |
+
+Run `python3 count_cores.py 1000000000000` to regenerate the counts. The program enumerates the unique square-times-cube representation. It sieves the factorizations of z²+1 over the roots of −1 modulo every prime up to √X, and factors higher components by trial division. To find squares in a shift, it removes every prime factor up to the cube root of the remaining part. At that point a square divisor is possible only if the remaining part is itself a square. Independent factorization of each odd integer up to 10⁶ reproduced all six counts in the first row. Passing these tests leaves the existence of a balance undecided.
