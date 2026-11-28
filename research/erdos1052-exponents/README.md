@@ -56,6 +56,18 @@ Keep m odd and let 3 be the only repeated odd prime of n, now with v₃(n)=7. Th
 
 The fixed factorization 3⁷+1=4·547 forces 547, whose successor supplies 137. In turn 137 supplies 23. The latter two primes cannot also divide 2ᵐ+1, and their successors contribute two factors of 3. If 7 divides m, the seed contains 43; its successor supplies 11 and accounts for another factor of 3 through 11+1. If 13 divides m, the seed contains 2731. The chain through 683, 19, and 5 accounts for three further factors of 3 through 684 and 6. These conclusions apply to the parent statement without assuming a computational survivor classification.
 
+## High powers of two in the dyadic exponent
+
+Let 3 be the only repeated odd prime of a unitary perfect n and let m=v₂(n)>0. The valuation v₂(m) cannot be any of the following 32 integers.
+
+```text
+21, 23, 30, 36, 37, 38, 39, 43, 52, 55, 58, 61, 65, 73, 77, 81, 86, 88, 90, 99, 103, 107, 116, 132, 133, 147, 150, 164, 166, 184, 201, 232
+```
+
+For t=v₂(m), the quotient m/2ᵗ is odd. Every prime p dividing the Fermat number Fₜ=2^(2ᵗ)+1 therefore divides 2ᵐ+1 and hence n. For example, Wrathall's factor p=4485296422913 of F₂₁ has both 81281 and 10487 dividing p+1. Their successors 81282 and 10488 are both divisible by 19. Thus the distinct simple components at 81281 and 10487 would each supply 19, although 19 can occur only once. Another example is Seelhoff's factor 2748779069441 of F₃₆, whose successor is divisible by both 7 and 1847. The successor 1848 supplies 7 again. [FermatSearch factor records and discovery credits](https://www.fermatsearch.org/factors/faclist.php)
+
+The certificates use either a repeated source of this kind or an odd prime square in a simple successor. Fermat divisibility is checked by t modular squarings. Each prime divisor q of Fₜ has ord_q(2)=2^(t+1), so q≥2^(t+1)+1. A verified divisor p between 2 and the square of this lower bound is automatically prime. This argument certifies the large starting factors without an external primality oracle. Intermediate primes and all edges are also checked in Lean. The result includes every exponent of the repeated prime 3. The t=23 case had independently been reported by MechaNuggan for v₃(n)=11 on the LeftToSolve desk (#203508). The search inspected listed factors for 20≤t≤250; the other indices are unresolved by these certificates.
+
 ## Check
 
 Use the event formal-conjectures pin `9097e2f90e66d2f6244209cb1c07f7120d17ec53` with Lean 4.33.1. Place the Lean files in a folder `src` inside that checkout. Build `FormalConjectures.ErdosProblems.«1052»` and the event module `OMAReductions.R_Erdos1052_erdos_1052_R1` first. The latter module's source is [the merged reduction](../../reductions/Erdos1052.erdos_1052.R1.lean).
@@ -63,7 +75,7 @@ Use the event formal-conjectures pin `9097e2f90e66d2f6244209cb1c07f7120d17ec53` 
 ```sh
 lake env sh -c '
   export LEAN_PATH=src:"$LEAN_PATH"
-  for mod in UnitaryExponent UnitaryBalance UnitaryFermat UnitaryEleven ModularTwo PrimeFactorial UnitaryElevenTable UnitaryCyclo UnitaryFiveBudget UnitarySevenBudget
+  for mod in UnitaryExponent UnitaryBalance UnitaryFermat UnitaryEleven ModularTwo PrimeFactorial UnitaryElevenTable UnitaryCyclo UnitaryFiveBudget UnitarySevenBudget FermatOrder FermatChains FermatLayers
   do
     lean --root=src -o "src/$mod.olean" "src/$mod.lean" || exit 1
   done
