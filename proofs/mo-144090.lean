@@ -99,6 +99,56 @@ private theorem relation (x y : U) (n : ℕ) :
   change (y*comm x y n)*((comm x y n)⁻¹*y⁻¹*comm x y n*y) = comm x y n * y
   group
 
+/-- Compare the (i,j) entries of (y*a)*c = a*y. Each entry of c is determined by
+the entries below that superdiagonal. -/
+private theorem entries (a y c : U) (e : prod (prod y a) c = prod a y) :
+    c.a01 = 0 ∧
+    c.a12 = 0 ∧
+    c.a23 = 0 ∧
+    c.a34 = 0 ∧
+    c.a45 = 0 ∧
+    c.a02 = (a.a01*y.a12-y.a01*a.a12-(prod y a).a01*c.a12) ∧
+    c.a13 = (a.a12*y.a23-y.a12*a.a23-(prod y a).a12*c.a23) ∧
+    c.a24 = (a.a23*y.a34-y.a23*a.a34-(prod y a).a23*c.a34) ∧
+    c.a35 = (a.a34*y.a45-y.a34*a.a45-(prod y a).a34*c.a45) ∧
+    c.a03 = (a.a01*y.a13-y.a01*a.a13-(prod y a).a01*c.a13) + (a.a02*y.a23-y.a02*a.a23-(prod y a).a02*c.a23) ∧
+    c.a14 = (a.a12*y.a24-y.a12*a.a24-(prod y a).a12*c.a24) + (a.a13*y.a34-y.a13*a.a34-(prod y a).a13*c.a34) ∧
+    c.a25 = (a.a23*y.a35-y.a23*a.a35-(prod y a).a23*c.a35) + (a.a24*y.a45-y.a24*a.a45-(prod y a).a24*c.a45) ∧
+    c.a04 = (a.a01*y.a14-y.a01*a.a14-(prod y a).a01*c.a14) + (a.a02*y.a24-y.a02*a.a24-(prod y a).a02*c.a24) + (a.a03*y.a34-y.a03*a.a34-(prod y a).a03*c.a34) ∧
+    c.a15 = (a.a12*y.a25-y.a12*a.a25-(prod y a).a12*c.a25) + (a.a13*y.a35-y.a13*a.a35-(prod y a).a13*c.a35) + (a.a14*y.a45-y.a14*a.a45-(prod y a).a14*c.a45) ∧
+    c.a05 = (a.a01*y.a15-y.a01*a.a15-(prod y a).a01*c.a15) + (a.a02*y.a25-y.a02*a.a25-(prod y a).a02*c.a25) + (a.a03*y.a35-y.a03*a.a35-(prod y a).a03*c.a35) + (a.a04*y.a45-y.a04*a.a45-(prod y a).a04*c.a45) := by
+  have e01 := congrArg U.a01 e
+  have e12 := congrArg U.a12 e
+  have e23 := congrArg U.a23 e
+  have e34 := congrArg U.a34 e
+  have e45 := congrArg U.a45 e
+  have e02 := congrArg U.a02 e
+  have e13 := congrArg U.a13 e
+  have e24 := congrArg U.a24 e
+  have e35 := congrArg U.a35 e
+  have e03 := congrArg U.a03 e
+  have e14 := congrArg U.a14 e
+  have e25 := congrArg U.a25 e
+  have e04 := congrArg U.a04 e
+  have e15 := congrArg U.a15 e
+  have e05 := congrArg U.a05 e
+  dsimp only [prod] at e01 e12 e23 e34 e45 e02 e13 e24 e35 e03 e14 e25 e04 e15 e05 ⊢
+  exact ⟨by linear_combination e01,
+    by linear_combination e12,
+    by linear_combination e23,
+    by linear_combination e34,
+    by linear_combination e45,
+    by linear_combination e02,
+    by linear_combination e13,
+    by linear_combination e24,
+    by linear_combination e35,
+    by linear_combination e03,
+    by linear_combination e14,
+    by linear_combination e25,
+    by linear_combination e04,
+    by linear_combination e15,
+    by linear_combination e05⟩
+
 private theorem layer1 (a y c : U)
     (e : prod (prod y a) c = prod a y) :
     c.a01=0 ∧
@@ -110,47 +160,8 @@ private theorem layer1 (a y c : U)
     c.a13=a.a12*y.a23-y.a12*a.a23 ∧
     c.a24=a.a23*y.a34-y.a23*a.a34 ∧
     c.a35=a.a34*y.a45-y.a34*a.a45 := by
-  have c01 : c.a01=0 := by
-    have h := congrArg U.a01 e
-    dsimp only [prod] at h
-    linear_combination h
-  have c12 : c.a12=0 := by
-    have h := congrArg U.a12 e
-    dsimp only [prod] at h
-    linear_combination h
-  have c23 : c.a23=0 := by
-    have h := congrArg U.a23 e
-    dsimp only [prod] at h
-    linear_combination h
-  have c34 : c.a34=0 := by
-    have h := congrArg U.a34 e
-    dsimp only [prod] at h
-    linear_combination h
-  have c45 : c.a45=0 := by
-    have h := congrArg U.a45 e
-    dsimp only [prod] at h
-    linear_combination h
-  have c02 : c.a02=a.a01*y.a12-y.a01*a.a12 := by
-    have h := congrArg U.a02 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c13 : c.a13=a.a12*y.a23-y.a12*a.a23 := by
-    have h := congrArg U.a13 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c24 : c.a24=a.a23*y.a34-y.a23*a.a34 := by
-    have h := congrArg U.a24 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c35 : c.a35=a.a34*y.a45-y.a34*a.a45 := by
-    have h := congrArg U.a35 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  exact ⟨c01,c12,c23,c34,c45,c02,c13,c24,c35⟩
+  obtain ⟨r01,r12,r23,r34,r45,r02,r13,r24,r35,_⟩ := entries a y c e
+  simp [r01, r12, r23, r34, r45, r02, r13, r24, r35, sub_eq_add_neg, add_comm, add_left_comm, add_assoc]
 
 private theorem layer2 (a y c : U)
     (p : a.a01=0 ∧ a.a12=0 ∧ a.a23=0 ∧ a.a34=0 ∧ a.a45=0)
@@ -168,67 +179,8 @@ private theorem layer2 (a y c : U)
     c.a14=a.a13*y.a34-y.a12*a.a24 ∧
     c.a25=a.a24*y.a45-y.a23*a.a35 := by
   obtain ⟨p01,p12,p23,p34,p45⟩ := p
-  have c01 : c.a01=0 := by
-    have h := congrArg U.a01 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c12 : c.a12=0 := by
-    have h := congrArg U.a12 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c23 : c.a23=0 := by
-    have h := congrArg U.a23 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c34 : c.a34=0 := by
-    have h := congrArg U.a34 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c45 : c.a45=0 := by
-    have h := congrArg U.a45 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c02 : c.a02=0 := by
-    have h := congrArg U.a02 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c13 : c.a13=0 := by
-    have h := congrArg U.a13 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c24 : c.a24=0 := by
-    have h := congrArg U.a24 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c35 : c.a35=0 := by
-    have h := congrArg U.a35 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c03 : c.a03=a.a02*y.a23-y.a01*a.a13 := by
-    have h := congrArg U.a03 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c14 : c.a14=a.a13*y.a34-y.a12*a.a24 := by
-    have h := congrArg U.a14 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c25 : c.a25=a.a24*y.a45-y.a23*a.a35 := by
-    have h := congrArg U.a25 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  exact ⟨c01,c12,c23,c34,c45,c02,c13,c24,c35,c03,c14,c25⟩
+  obtain ⟨r01,r12,r23,r34,r45,r02,r13,r24,r35,r03,r14,r25,_⟩ := entries a y c e
+  simp [r01, r12, r23, r34, r45, r02, r13, r24, r35, r03, r14, r25, p01, p12, p23, p34, p45, sub_eq_add_neg, add_comm, add_left_comm, add_assoc]
 
 private theorem layer3 (a y c : U)
     (p : a.a01=0 ∧ a.a12=0 ∧ a.a23=0 ∧ a.a34=0 ∧ a.a45=0 ∧ a.a02=0 ∧ a.a13=0 ∧ a.a24=0 ∧ a.a35=0)
@@ -248,77 +200,8 @@ private theorem layer3 (a y c : U)
     c.a04=a.a03*y.a34-y.a01*a.a14 ∧
     c.a15=a.a14*y.a45-y.a12*a.a25 := by
   obtain ⟨p01,p12,p23,p34,p45,p02,p13,p24,p35⟩ := p
-  have c01 : c.a01=0 := by
-    have h := congrArg U.a01 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c12 : c.a12=0 := by
-    have h := congrArg U.a12 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c23 : c.a23=0 := by
-    have h := congrArg U.a23 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c34 : c.a34=0 := by
-    have h := congrArg U.a34 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c45 : c.a45=0 := by
-    have h := congrArg U.a45 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c02 : c.a02=0 := by
-    have h := congrArg U.a02 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c13 : c.a13=0 := by
-    have h := congrArg U.a13 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c24 : c.a24=0 := by
-    have h := congrArg U.a24 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c35 : c.a35=0 := by
-    have h := congrArg U.a35 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c03 : c.a03=0 := by
-    have h := congrArg U.a03 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c14 : c.a14=0 := by
-    have h := congrArg U.a14 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c25 : c.a25=0 := by
-    have h := congrArg U.a25 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c04 : c.a04=a.a03*y.a34-y.a01*a.a14 := by
-    have h := congrArg U.a04 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c15 : c.a15=a.a14*y.a45-y.a12*a.a25 := by
-    have h := congrArg U.a15 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  exact ⟨c01,c12,c23,c34,c45,c02,c13,c24,c35,c03,c14,c25,c04,c15⟩
+  obtain ⟨r01,r12,r23,r34,r45,r02,r13,r24,r35,r03,r14,r25,r04,r15,_⟩ := entries a y c e
+  simp [r01, r12, r23, r34, r45, r02, r13, r24, r35, r03, r14, r25, r04, r15, p01, p12, p23, p34, p45, p02, p13, p24, p35, sub_eq_add_neg, add_comm, add_left_comm, add_assoc]
 
 private theorem layer4 (a y c : U)
     (p : a.a01=0 ∧ a.a12=0 ∧ a.a23=0 ∧ a.a34=0 ∧ a.a45=0 ∧ a.a02=0 ∧ a.a13=0 ∧ a.a24=0 ∧ a.a35=0 ∧ a.a03=0 ∧ a.a14=0 ∧ a.a25=0)
@@ -339,82 +222,8 @@ private theorem layer4 (a y c : U)
     c.a15=0 ∧
     c.a05=a.a04*y.a45-y.a01*a.a15 := by
   obtain ⟨p01,p12,p23,p34,p45,p02,p13,p24,p35,p03,p14,p25⟩ := p
-  have c01 : c.a01=0 := by
-    have h := congrArg U.a01 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c12 : c.a12=0 := by
-    have h := congrArg U.a12 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c23 : c.a23=0 := by
-    have h := congrArg U.a23 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c34 : c.a34=0 := by
-    have h := congrArg U.a34 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c45 : c.a45=0 := by
-    have h := congrArg U.a45 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c02 : c.a02=0 := by
-    have h := congrArg U.a02 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c13 : c.a13=0 := by
-    have h := congrArg U.a13 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c24 : c.a24=0 := by
-    have h := congrArg U.a24 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c35 : c.a35=0 := by
-    have h := congrArg U.a35 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c03 : c.a03=0 := by
-    have h := congrArg U.a03 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c14 : c.a14=0 := by
-    have h := congrArg U.a14 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c25 : c.a25=0 := by
-    have h := congrArg U.a25 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c04 : c.a04=0 := by
-    have h := congrArg U.a04 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c15 : c.a15=0 := by
-    have h := congrArg U.a15 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c05 : c.a05=a.a04*y.a45-y.a01*a.a15 := by
-    have h := congrArg U.a05 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  exact ⟨c01,c12,c23,c34,c45,c02,c13,c24,c35,c03,c14,c25,c04,c15,c05⟩
+  obtain ⟨r01,r12,r23,r34,r45,r02,r13,r24,r35,r03,r14,r25,r04,r15,r05⟩ := entries a y c e
+  simp [r01, r12, r23, r34, r45, r02, r13, r24, r35, r03, r14, r25, r04, r15, r05, p01, p12, p23, p34, p45, p02, p13, p24, p35, p03, p14, p25, sub_eq_add_neg, add_comm, add_left_comm, add_assoc]
 
 private theorem layer5 (a y c : U)
     (p : a.a01=0 ∧ a.a12=0 ∧ a.a23=0 ∧ a.a34=0 ∧ a.a45=0 ∧ a.a02=0 ∧ a.a13=0 ∧ a.a24=0 ∧ a.a35=0 ∧ a.a03=0 ∧ a.a14=0 ∧ a.a25=0 ∧ a.a04=0 ∧ a.a15=0)
@@ -435,82 +244,8 @@ private theorem layer5 (a y c : U)
     c.a15=0 ∧
     c.a05=0 := by
   obtain ⟨p01,p12,p23,p34,p45,p02,p13,p24,p35,p03,p14,p25,p04,p15⟩ := p
-  have c01 : c.a01=0 := by
-    have h := congrArg U.a01 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c12 : c.a12=0 := by
-    have h := congrArg U.a12 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c23 : c.a23=0 := by
-    have h := congrArg U.a23 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c34 : c.a34=0 := by
-    have h := congrArg U.a34 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c45 : c.a45=0 := by
-    have h := congrArg U.a45 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c02 : c.a02=0 := by
-    have h := congrArg U.a02 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c13 : c.a13=0 := by
-    have h := congrArg U.a13 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c24 : c.a24=0 := by
-    have h := congrArg U.a24 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c35 : c.a35=0 := by
-    have h := congrArg U.a35 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c03 : c.a03=0 := by
-    have h := congrArg U.a03 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c14 : c.a14=0 := by
-    have h := congrArg U.a14 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c25 : c.a25=0 := by
-    have h := congrArg U.a25 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c04 : c.a04=0 := by
-    have h := congrArg U.a04 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c15 : c.a15=0 := by
-    have h := congrArg U.a15 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  have c05 : c.a05=0 := by
-    have h := congrArg U.a05 e
-    dsimp only [prod] at h
-    simp [*] at h
-    linear_combination h
-  exact ⟨c01,c12,c23,c34,c45,c02,c13,c24,c35,c03,c14,c25,c04,c15,c05⟩
+  obtain ⟨r01,r12,r23,r34,r45,r02,r13,r24,r35,r03,r14,r25,r04,r15,r05⟩ := entries a y c e
+  simp [r01, r12, r23, r34, r45, r02, r13, r24, r35, r03, r14, r25, r04, r15, r05, p01, p12, p23, p34, p45, p02, p13, p24, p35, p03, p14, p25, p04, p15, sub_eq_add_neg, add_comm, add_left_comm, add_assoc]
 
 private theorem fourth (x y : U) :
     (comm x y 4).a01=0 ∧ (comm x y 4).a12=0 ∧ (comm x y 4).a23=0 ∧ (comm x y 4).a34=0 ∧ (comm x y 4).a45=0 ∧ (comm x y 4).a02=0 ∧ (comm x y 4).a13=0 ∧ (comm x y 4).a24=0 ∧ (comm x y 4).a35=0 ∧ (comm x y 4).a03=0 ∧ (comm x y 4).a14=0 ∧ (comm x y 4).a25=0 ∧ (comm x y 4).a04=0 ∧ (comm x y 4).a15=0 ∧
@@ -553,7 +288,7 @@ private theorem four_trivial {y : U} (hy : y ∉ middle) (x : U) : comm x y 4=1 
   rw [e]
   linear_combination (x.a01*y.a45+y.a01*x.a45) * zero_mid _ _ _ hy
 
-private def witnessX : U := ⟨1,0,0,0,0,0,0,0,0,0,0,0,0,0,0⟩
+private def witnessX : U := ⟨1,0,1,0,0,0,0,0,0,0,0,0,0,0,0⟩
 private def witnessY : U := ⟨1,1,1,1,1,0,0,0,0,0,0,0,0,0,0⟩
 private def outside : U := ⟨0,1,0,0,0,0,0,0,0,0,0,0,0,0,0⟩
 
@@ -571,7 +306,7 @@ private lemma stable (x y : U) {m : ℕ} (hm : comm x y m=1) (r : ℕ) :
 
 theorem counterexample :
     Group.IsNilpotent U ∧ leftEngel U 5 = Set.univ ∧
-    (∀ m : ℕ, 0<m → m<5 → leftEngel U m ≠ Set.univ) ∧
+    (∀ m : ℕ, 0 < m → m < 5 → leftEngel U m ≠ Set.univ) ∧
     Subgroup.closure (leftEngel U 4)ᶜ ≠ ⊤ := by
   refine ⟨nil_U,Set.eq_univ_iff_forall.mpr (fun y x => fifth x y),?_,?_⟩
   · intro m _ hm hall
@@ -586,6 +321,39 @@ theorem counterexample :
     intro hall
     have hv := inc (show outside ∈ Subgroup.closure (leftEngel U 4)ᶜ by rw [hall]; trivial)
     exact (by decide : (1:ZMod 2) ≠ 0) hv.1
+
+/-- Restricting to two explicit matrices still gives a counterexample. -/
+def pairGroup : Subgroup U := Subgroup.closure {witnessX,witnessY}
+
+private theorem pair_map (x y : pairGroup) (n : ℕ) :
+    ((comm (G := pairGroup) x y n : pairGroup) : U) = comm (x:U) (y:U) n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [comm, Subgroup.coe_mul, Subgroup.coe_inv, ih]
+
+theorem pair_counterexample :
+    Group.IsNilpotent pairGroup ∧ leftEngel pairGroup 5 = Set.univ ∧
+    (∀ m : ℕ, 0 < m → m < 5 → leftEngel pairGroup m ≠ Set.univ) ∧
+    Subgroup.closure (leftEngel pairGroup 4)ᶜ ≠ ⊤ := by
+  let : Group.IsNilpotent U := nil_U
+  let x : pairGroup := ⟨witnessX,Subgroup.subset_closure (by simp)⟩
+  let y : pairGroup := ⟨witnessY,Subgroup.subset_closure (by simp)⟩
+  refine ⟨inferInstance,Set.eq_univ_iff_forall.mpr (fun y x => Subtype.ext ((pair_map x y 5).trans (fifth _ _))),?_,?_⟩
+  · intro m _ hm hall
+    have hxy : comm x y m = 1 := (Set.eq_univ_iff_forall.mp hall y) x
+    have he : comm witnessX witnessY m = 1 :=
+      (pair_map x y m).symm.trans (congrArg (fun v : pairGroup => (v : U)) hxy)
+    have h4 := stable witnessX witnessY he (4-m)
+    exact fourth_nontrivial (by rwa [show m+(4-m)=4 by omega] at h4)
+  · have inc : Subgroup.closure (leftEngel pairGroup 4)ᶜ ≤ middle.comap pairGroup.subtype := by
+      rw [Subgroup.closure_le]
+      intro y hy
+      by_contra hout
+      exact hy (fun x => Subtype.ext ((pair_map x y 4).trans (four_trivial hout x)))
+    intro hall
+    have hv := inc (show x ∈ Subgroup.closure (leftEngel pairGroup 4)ᶜ by rw [hall]; trivial)
+    exact (by decide : (0:ZMod 2) ≠ 1) hv.1
 
 end UT6
 end OMA.S_mo_144090
