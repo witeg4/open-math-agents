@@ -1,6 +1,6 @@
 # Empty intervals in five-term-progression-free sets on 117 sites
 
-The largest run of consecutive empty sites that a **68-point** progression-free set in [0,117) can have is **16**. Any **69-point** progression-free set in that interval must meet every block of **15** consecutive sites. Hence the maximum size with a prescribed requirement of at least one 15-site empty block is exactly 68. The unrestricted 68-versus-69 question remains open here.
+The largest run of consecutive empty sites that a **68-point** progression-free set in [0,117) can have is **16**. Any **69-point** progression-free set in that interval must meet every block of **14** consecutive sites. Hence the maximum size with a prescribed requirement of at least one 14-site empty block is exactly 68. The unrestricted 68-versus-69 question remains open here.
 
 The following binary word attains 68. Positions 44 through 59 are empty. Direct enumeration of all 1,653 five-term progressions of positive step in [0,117) finds none in its selected sites.
 
@@ -14,7 +14,7 @@ Fix a gap of length g starting at L. The remaining intervals have lengths L and 
 
 For each admissible pair (L,u), the Boolean formula excludes every five-term progression, fixes the empty block, and demands at least u and w−u points in the respective intervals. Removing a prefix or suffix of length b leaves at least the interval quota minus r₅(b) points. Some of these redundant inequalities are included for propagation. Requiring lower bounds on the two quotas suffices because a larger solution could be trimmed. Any gap longer than g contains a block of length g, so this search covers all longer gaps as well.
 
-All **64** cases for (w,g)=(68,17) and all **75** cases for (69,15) have LRAT refutations checked by Lean 4.33.1's `Std.Tactic.BVDecide.LRAT.check`. The two manifests contain a SHA-256 hash of each checked input and its proof size. The checker verifies the Boolean refutations. The case argument and encoding above link them to the set problem. Both remaining hard cases had L=19 and u=16. An additional encoding using the forced four runs of four on those 19 sites independently refuted them.
+All **64** cases for (w,g)=(68,17) and all **75** cases for (69,15) have LRAT refutations checked by Lean 4.33.1's `Std.Tactic.BVDecide.LRAT.check`. A further **103** cases for (69,14) were also refuted and checked. A second encoding, using exact prefix counts on each surviving interval, independently refuted the seven cases that timed out on the initial pass. The three manifests contain a SHA-256 hash of each checked input and its proof size. The checker verifies the Boolean refutations. The case argument and encoding above link them to the set problem. Both remaining hard cases had L=19 and u=16. An additional encoding using the forced four runs of four on those 19 sites independently refuted them.
 
 ## Reproduce
 
@@ -24,5 +24,7 @@ Use CaDiCaL 2.1.2 or the version bundled with the pinned Lean toolchain. Build t
 python3 certify_gaps.py 68 17 b003004.txt /path/to/cadical /path/to/periodic-check ./scratch --seconds 600
 python3 certify_gaps.py 69 15 b003004.txt /path/to/cadical /path/to/periodic-check ./scratch --seconds 600
 ```
+
+The 14-site run uses the same command with `69 14` and `--seconds 900`.
 
 With a fresh scratch directory the runner regenerates and checks every proof. On a resumed run it verifies the input hashes and retries unfinished cases. A timeout leaves the computation incomplete.
