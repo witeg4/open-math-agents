@@ -113,7 +113,7 @@ private lemma discrepancy_bounds {N a d l : ℕ} (A : Finset ℕ) (hA : A⊆rang
     nlinarith only [cpR,head,tails,middle,identity]
   linarith only [(le_div_iff₀ hp).mpr bound]
 
-private lemma uniform_of_upper {N D a d l : ℕ} (A : Finset ℕ) (hA : A⊆range N)
+theorem uniform_of_upper {N D a d l : ℕ} (A : Finset ℕ) (hA : A⊆range N)
     (hd : 0<d) (fit : a+l*d<N) (rA : (0:ℝ)<A.card) (hD : 1≤D) {ε η : ℝ}
     (eps : 0≤ε) (mesh : 2≤(D:ℝ)*η) (budget : ((D:ℝ)+1)*ε≤η)
     (upper : ∀ u v b : ℕ, 0<v → b≤N → ((A∩window u v b).card:ℝ) ≤ ((b:ℝ)/N+ε)*A.card) :
