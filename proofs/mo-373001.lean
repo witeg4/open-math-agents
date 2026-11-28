@@ -10,10 +10,10 @@ Both assertions are checked using the actual matrices and the quotient by the ce
 -/
 
 namespace OMA.S_mo_373001
+namespace Twist
+
 open scoped MatrixGroups
 open Matrix
-
-namespace Twist
 local instance : Fact (Nat.Prime 11) := ⟨by decide⟩
 abbrev F := ZMod 11
 abbrev S := SL(2,F)
