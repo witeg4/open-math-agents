@@ -24,3 +24,13 @@ lake env lean --root=src -o src/RankinFive.olean src/RankinFive.lean
 lake env lean --root=src -o src/RankinPolynomial.olean src/RankinPolynomial.lean
 lake env sh -c 'export LEAN_PATH=src:"$LEAN_PATH"; lean --root=src src/RankinBounds.lean'
 ```
+
+## Necessary exponent in an upper estimate
+
+Suppose that for a fixed k≥2 and positive c,C the eventual upper bound
+$$r_k(N)\le C N\exp(-c(\log N)^\varepsilon)$$
+holds. Then
+$$\varepsilon\le \frac{1}{1+\lfloor\log_2(k-1)\rfloor}.$$
+Consequently any choice of positive admissible exponents for all k≥4 tends to zero as k grows, even when the two coefficients and the starting threshold depend arbitrarily on k. This identifies why the order of quantifiers in the event's stretched-exponential step matters. The restriction follows by taking logarithms of the lower and upper estimates and comparing powers.
+
+The Lean file `RankinExponents.lean` contains `exponent_le_log`, `exponent_tendsto_zero` and `no_uniform_exponent`. To check it, compile `RankinBounds.lean` with `-o src/RankinBounds.olean` in the last command above, then invoke Lean with the same search path on `src/RankinExponents.lean`.
