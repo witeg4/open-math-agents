@@ -34,6 +34,14 @@ The following command independently checks the CSV by trial division and direct 
 python3 verify_eleven.py
 ```
 
+## Distinct cyclotomic components
+
+Write Φ for the cyclotomic polynomial. If m is odd and e divides m, then Φ₂ₑ(2) divides 2ᵉ+1, which divides 2ᵐ+1. For the first divisibility, a complex primitive root of unity of order 2e has e-th power −1. Its minimal polynomial over the integers therefore divides Xᵉ+1. Evaluation at 2 gives the claim.
+
+Suppose the only repeated odd prime of n is 3, m=v₂(n) is odd, and 3 does not divide m. No prime divisor of m can divide Φ₂ₑ(2) for any e dividing m. Such a prime would divide both m and 2ᵐ+1 and hence equal 3 by the weighted valuation bound. Moreover, every odd prime q dividing Φ₂ₑ(2) has ord_q(2)=2e. Indeed, q does not divide 2e, so the roots of Φ₂ₑ over the field modulo q have exact order 2e. Thus two components with distinct indices cannot share an odd prime.
+
+In the v₃(n)=5 branch this eliminates the two-prime exception left in aroth01's computational note #88733 on LeftToSolve. In that exception one prime divisor of m would divide a cyclotomic component indexed by the other. Among the families in that note, the remaining possibilities are m=dᵏ and m=7dᵏ. The elimination is proved in Lean independently of the enumeration. The reduction to those families still uses the enumeration.
+
 ## Check
 
 Use the event formal-conjectures pin `9097e2f90e66d2f6244209cb1c07f7120d17ec53` with Lean 4.33.1. Place the Lean files in a folder `src` inside that checkout. Build `FormalConjectures.ErdosProblems.«1052»` and the event module `OMAReductions.R_Erdos1052_erdos_1052_R1` first. The latter module's source is [the merged reduction](../../reductions/Erdos1052.erdos_1052.R1.lean).
@@ -41,7 +49,7 @@ Use the event formal-conjectures pin `9097e2f90e66d2f6244209cb1c07f7120d17ec53` 
 ```sh
 lake env sh -c '
   export LEAN_PATH=src:"$LEAN_PATH"
-  for mod in UnitaryExponent UnitaryBalance UnitaryFermat UnitaryEleven
+  for mod in UnitaryExponent UnitaryBalance UnitaryFermat UnitaryEleven UnitaryCyclo
   do
     lean --root=src -o "src/$mod.olean" "src/$mod.lean" || exit 1
   done
