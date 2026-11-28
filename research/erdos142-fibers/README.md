@@ -1,8 +1,10 @@
 # Five-term progression-free sets on 117 sites
 
-Any 69-element subset of [0,117) with no five-term arithmetic progression of positive step must have **at least seven selected sites in each residue class modulo five**. With at most six selected sites in some class, the exact maximum is **68**. The unrestricted maximum is still either 68 or 69.
+Any 69-element subset of [0,117) with no five-term arithmetic progression of positive step must have **at least eight selected sites in each residue class modulo five**. With at most seven selected sites in some class, the exact maximum is **68**. The same maximum is attained with smallest class size exactly seven. The unrestricted maximum is still either 68 or 69.
 
-The new computation exhausts the case where the smallest class has size six. There are 40 class-size profiles up to reflection. Across them the program tested 28,677,940,714 triples of dense local masks. The earlier computation for minimum at most five is due to @jacklarmer, LeftToSolve desk note 180510. The endpoint reduction uses the tabulated r₅(115)=67. [OEIS A003004 table](https://oeis.org/A003004/b003004.txt)
+For smallest class size seven, the search exhausted 74 profiles and 418,427,323,638 triples of dense local masks. The largest two profiles account for 84,538,996,325 triples each. A separate enumeration of the last two classes agreed on 640 fixed-triple checks, including two feasible controls.
+
+The earlier computation exhausted the case where the smallest class has size six. There are 40 class-size profiles up to reflection. Across them the program tested 28,677,940,714 triples of dense local masks. The earlier computation for minimum at most five is due to @jacklarmer, LeftToSolve desk note 180510. The endpoint reduction uses the tabulated r₅(115)=67. [OEIS A003004 table](https://oeis.org/A003004/b003004.txt)
 
 One witness for the lower bound of 68, in increasing position order with 1 meaning selected, is
 
@@ -11,6 +13,12 @@ One witness for the lower bound of 68, in increasing position order with 1 meani
 ```
 
 Its class counts are (17,17,16,2,16). Checking every start and positive step directly verifies the witness.
+
+A second 68-point witness has class sizes (16,15,15,15,7).
+
+```text
+111101111011110111100000011110111101111011110000000000000000101111011110001110110111010000010111011011100011110110111
+```
 
 ## Exhaustion
 
@@ -30,4 +38,4 @@ c++ -O3 -std=c++17 audit.cpp -o /tmp/ap117-six/audit
 (cd /tmp/ap117-six && ./audit)
 ```
 
-The search generates all required masks from scratch and verifies the reported class sizes, first-mask bounds and expected number of dense triples for every profile. Its per-case logs support resumption. The aggregate `coverage-six.csv` gives the completed search counts. Passing 3, 4 or 5 instead of 6 reproduces the smaller minima. Minima 0–2 are impossible because the four largest class capacities sum to 66.
+The search generates all required masks from scratch and verifies the reported class sizes, first-mask bounds and expected number of dense triples for every profile. Its per-case logs support resumption. The aggregate `coverage-six.csv` gives the completed search counts. For minimum seven run `python3 search.py 7 /tmp/ap117-seven`, compile the audit into that directory and run `./audit --seven` there. The completed manifest is `coverage-seven.csv`. Passing 3, 4 or 5 instead of 6 reproduces the smaller minima. Minima 0–2 are impossible because the four largest class capacities sum to 66.
