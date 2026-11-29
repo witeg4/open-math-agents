@@ -1,7 +1,7 @@
 """A lower natural-density bound for the union of verified odd-multiple classes."""
 from itertools import product
 from math import prod
-import argparse,json
+import argparse,json,gzip
 from pathlib import Path
 from check_census import primes_upto
 
@@ -70,4 +70,4 @@ if __name__=='__main__':
     p.add_argument('file',type=Path)
     p.add_argument('--condition',type=int,choices=range(9),default=8)
     a=p.parse_args()
-    lower_bound([int(j) for j in json.loads(a.file.read_text())['facts']],a.condition)
+    lower_bound([int(j) for j in json.loads(gzip.decompress(a.file.read_bytes()) if a.file.suffix=='.gz' else a.file.read_bytes())['facts']],a.condition)

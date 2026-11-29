@@ -20,6 +20,8 @@ The prime search through one million produced **6,404** certificates minimal und
 
 The infinite union has **natural density at least 65.8464%**. Condition first on the exponent of two, then on capped valuations at 3, 5, 7, 11, 13, 17, 19 and 23 in the odd part. In each bin retain exclusions that require at most one further prime-power divisor. Divisibility at the remaining distinct primes is independent by the Chinese remainder theorem. One program rounds surviving probabilities upward at every operation. The independent audit counts residue classes over exact common denominators and obtains 0.658464678789217 rounded down to 15 places. The calculation applies to arbitrarily large exponents.
 
+The larger run tested first-hit indices up to one million and ordinary primes up to five million. It found 38,704 certificates whose odd multiples rule out 716,795 of those indices. Of its minimal indices, 38,509 exceed 800. The same CRT calculation gives a lower natural-density bound of **69.4171%** for their infinite union. Replay the larger artifact by replacing `sieve-100k.json` with `sieve-million.json.gz` in the verification commands. To regenerate it, add `--maximum 1000000 --prime-limit 5000000` to the generation command.
+
 Separate dyadic searches certify exclusions of all exponents with certain fixed two-adic valuations. For a candidate q dividing 3^(2^k)+1, each prime factor has order 2^(k+1). Any odd candidate greater than 3 and smaller than (2^(k+1)+1)^2 is therefore prime. This verifies very large roots without factoring q−1. The early and wide searches use separate Lucas certificates where needed. In particular **each valuation from 3 through 11** is excluded. The high-valuation certificates reach 435.
 
 ## Reproduction

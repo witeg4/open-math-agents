@@ -1,5 +1,5 @@
 """Independent exact CRT count for the published lower density, over common denominators."""
-import argparse,json
+import argparse,json,gzip
 from fractions import Fraction
 from functools import lru_cache
 from itertools import product
@@ -46,7 +46,7 @@ def mass(jobs):
     return Fraction(total,common)
 
 def main(file):
-    data=json.loads(file.read_text());groups={}
+    data=json.loads(gzip.decompress(file.read_bytes()) if file.suffix=='.gz' else file.read_bytes());groups={}
     for key in data['facts']:
         j=int(key);k=(j&-j).bit_length()-1
         groups.setdefault(k,[]).append(j//(2**k))

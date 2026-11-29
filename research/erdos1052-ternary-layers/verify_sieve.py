@@ -3,7 +3,7 @@ from collections import Counter
 from functools import lru_cache
 from math import isqrt
 from pathlib import Path
-import argparse,json
+import argparse,json,gzip
 
 
 @lru_cache(None)
@@ -43,7 +43,7 @@ def prove(j,c,ordinary_prime=ordinary):
 
 
 def verify(path):
-    d=json.loads(path.read_text())
+    d=json.loads(gzip.decompress(path.read_bytes()) if path.suffix==".gz" else path.read_bytes())
     facts={int(j):c for j,c in d['facts'].items()}
     max_j=d['maximum']
     covered=set()
