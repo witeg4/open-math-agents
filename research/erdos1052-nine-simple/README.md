@@ -45,3 +45,21 @@ To verify the counts, record which of 13, 17, 37 have been used and the number o
 The nine simple factors supply 19 powers of two in ∏(1+p^e), and 3⁵+1 supplies two more. The exact square 29² and each of the counted squares contribute one apiece. Consequently a+1 ≥ 22+k for k such squares. Using 4 | a gives **a ≥ 28** in every case, **a ≥ 36** if 41 is not an exact square, and **a ≥ 32** if neither 59 nor 61 is an exact square.
 
 Run `python3 packing.py` alongside `check.py` to reproduce the table and all three count bounds using integer arithmetic and exact fractions.
+
+## Excluding exponents of two below 36
+
+In fact **a ≥ 36 in both alternatives**. Here is a finite certificate for the three multiples of four from 24 to 32. It needs the exact exponent of 29 and the square restriction modulo 5.
+
+There are at most M = a−21 distinct prime components with prime at least 41. Indeed, the simple components, 3⁵ and 29² supply 19+2+1 = 22 factors of two to the unitary divisor sum. Each remaining odd component supplies at least one more, and the valuation of 2n is a+1. Every prime at least 41 dividing 2ᵃ+1 must be present, as must 61 and 421.
+
+For a = 24 or 28, specify exactly which of 41, 59, 61 occur to exponent two. For a = 32, test the seven primes 41, 59, 61, 71, 79, 89, 101. Write J for the chosen subset. The required primes F comprise the mandatory primes above, J itself, and every prime at least 41 dividing any p²+1 with p in J. Reject the subset if F has more than M members.
+
+For the other subsets, multiply the abundance factors for 2ᵃ, 3⁵, the nine simple primes, 29² and the members of J. Call half of this value R. The residual sum of reciprocal prime powers must be at least 1−R. To bound it above, give each prime of F outside J an exponent of at least three if it was tested or is ineligible for a square modulo 5, and at least two otherwise. There are at most M−|F| further components. Allow all remaining primes from 41 to 599 with these same weights, as well as M−|F| additional terms of weight 1/600² to cover larger primes. Take the largest M−|F| weights. All weights are rounded upward to units of 10⁻¹⁴.
+
+| a | Patterns | Too many required primes | Insufficient residual sum |
+|---:|---:|---:|---:|
+| 24 | 8 | 8 | 0 |
+| 28 | 8 | 0 | 8 |
+| 32 | 128 | 34 | 94 |
+
+Run `python3 small_exponents.py` to reproduce every rejection. The different proof above for the 41-absent alternative still gives twelve distinct exact squares in that branch.
