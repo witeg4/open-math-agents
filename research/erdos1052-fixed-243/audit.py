@@ -4,7 +4,6 @@ from fractions import Fraction
 from functools import lru_cache
 from math import prod
 
-REQUIRED = {23, 31, 61, 367}
 TARGET = Fraction(243, 122)
 BINARY_BOUND = 1 + Fraction(1, 2**128)
 TRIAL_PRIMES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47,
@@ -31,20 +30,20 @@ def subset_products(labels):
 
 
 @lru_cache(maxsize=10000)
-def least_represented_root(labels):
+def least_represented_root(labels, order_modulus):
     for divisor in subset_products(labels):
         root = 6 * divisor - 1
-        if (root >= 2**34 + 1 and (root - 1) % 2**34 == 0
+        if (root >= order_modulus + 1 and (root - 1) % order_modulus == 0
                 and possible_prime(root)):
             return root
     return None
 
 
 @lru_cache(maxsize=10000)
-def remaining_ratio_bound(level, labels):
+def remaining_ratio_bound(level, labels, order_modulus):
     low = 2**level
-    least_root = max(2**34 + 1, 6 * low - 1)
-    represented = least_represented_root(labels)
+    least_root = max(order_modulus + 1, 6 * low - 1)
+    represented = least_represented_root(labels, order_modulus)
     if represented is not None:
         least_root = min(least_root, represented)
     root_ratio = Fraction(least_root + 1, least_root)
@@ -53,7 +52,7 @@ def remaining_ratio_bound(level, labels):
     return BINARY_BOUND * root_ratio * label_ratio * mersenne_ratio
 
 
-def extensions(level, labels, ratio, excluded):
+def extensions(level, labels, ratio, excluded, order_modulus):
     low = 2**level
     candidates = []
     for divisor in subset_products(labels):
@@ -75,7 +74,7 @@ def extensions(level, labels, ratio, excluded):
                 # For a state of actual prime labels, exact division always finishes.
                 return
             next_labels = tuple(sorted(unused + new_primes))
-            if partial_ratio * remaining_ratio_bound(level + 1, next_labels) >= TARGET:
+            if partial_ratio * remaining_ratio_bound(level + 1, next_labels, order_modulus) >= TARGET:
                 yield next_labels, partial_ratio
             return
 
@@ -91,13 +90,17 @@ def extensions(level, labels, ratio, excluded):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--use-assigned-exclusion", action="store_true",
-                        help="Use the assignment’s additional assumption that 5503 does not divide n.")
-    excluded = REQUIRED | ({5503} if parser.parse_args().use_assigned_exclusion else set())
-    initial_ratio = prod(Fraction(prime + 1, prime) for prime in REQUIRED)
-    states = [((3, 3, 3, 367), initial_ratio)]
+                        help="Include the assignment’s required 23 and 367 and its exclusion of 5503.")
+    assigned = parser.parse_args().use_assigned_exclusion
+    required = {23, 31, 61, 367} if assigned else {31, 61}
+    excluded = required | ({5503} if assigned else set())
+    initial_ratio = prod(Fraction(prime + 1, prime) for prime in required)
+    order_modulus = 2**34 if assigned else 2**12
+    initial_labels = (3, 3, 3, 367) if assigned else (3, 3, 3, 3)
+    states = [(initial_labels, initial_ratio)]
     for level in range(2, 71):
         states = [extension for labels, ratio in states
-                  for extension in extensions(level, labels, ratio, excluded)]
+                  for extension in extensions(level, labels, ratio, excluded, order_modulus)]
         print(f"through {2**(level + 1) - 1}: {len(states)} surviving", flush=True)
         if not states:
             return
