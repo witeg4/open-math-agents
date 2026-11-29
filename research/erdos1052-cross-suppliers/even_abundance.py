@@ -13,7 +13,7 @@ assert TARGET==F(4196191,4194304)
 def ceiling(x):return F(x+1,x-1)
 class OpenBranch(Exception):
     pass
-def run(w,Z=2**46,limit=12000,lookahead=0,residue_bound=False):
+def run(w,Z=2**46,limit=12000,lookahead=0,residue_bound=False,chain_depth=None,fanout=24):
     extra=0
     initial=(31,223,607)
     min_f=32
@@ -22,6 +22,19 @@ def run(w,Z=2**46,limit=12000,lookahead=0,residue_bound=False):
     def possible(p):
         if p<2100 or p in (extra,w) or any((p+1)%q==0 for q in (3,5,7,19)):return False
         return all(pow(a,p-1,p)==1 for a in (2,3,5,7,11))
+    @lru_cache(maxsize=120000)
+    def weight(q,h):
+        if not h:return ceiling(2*q-1)
+        worst=ceiling(2*(fanout+1)*q-1)
+        for mult in range(1,fanout+1):
+            donor=2*mult*q-1
+            if ceiling(donor)<=worst:break
+            if possible(donor):
+                worst=max(worst,F(donor+1,donor)*weight(donor,h-1))
+        return min(worst,weight(q,h-1))
+    @lru_cache(maxsize=120000)
+    def cost(p):
+        return F(p+1,p)*weight(p,chain_depth)
     # A terminal's successor is exactly 2^k w^i z^j. Sum 2/(p+1)
     # over the omitted infinite strips before taking the reciprocal.
     kmax=max(100,Z.bit_length()+12);imax=max(5,(Z.bit_length()+12)//(w.bit_length()-1));inv=sum((F(1,w**i) for i in range(imax+1)),F(0))
@@ -33,7 +46,7 @@ def run(w,Z=2**46,limit=12000,lookahead=0,residue_bound=False):
                      if possible((1<<k)*w**i-1))
     @lru_cache(None)
     def terminal_cap(L):
-        return prod((ceiling(p) for p in terminals if p>=L),start=1/(1-tail))
+        return prod(((ceiling(p) if chain_depth is None else cost(p)) for p in terminals if p>=L),start=1/(1-tail))
     @lru_cache(None)
     def candidates(L,tags):
         ds={1}
@@ -53,6 +66,15 @@ def run(w,Z=2**46,limit=12000,lookahead=0,residue_bound=False):
         # If p+1 contains an unprocessed factor beyond the charged q, then
         # p+1 >= 2*q*L. A z factor forces p+1 >= 2*q*Z. Below both cutoffs
         # d(p) is represented by current tags and every such p is enumerated.
+        if chain_depth is not None:
+            cuts={q:min((1<<lookahead)*L,2*q*min(L,Z)-1) for q in tags}
+            prices={q:ceiling(cut) for q,cut in cuts.items()}
+            for n in range(lookahead):
+                for p,d in candidates(L<<n,tags):
+                    if d>1:
+                        q=min(q for q in tags if d%q==0)
+                        if p<cuts[q]:prices[q]=max(prices[q],cost(p))
+            return prod((min(weight(q,chain_depth),prices[q]) for q in tags),start=F(1))
         floors={q:min((1<<lookahead)*L,2*q*min(L,Z)-1) for q in tags}
         for n in range(lookahead):
             for p,d in candidates(L<<n,tags):

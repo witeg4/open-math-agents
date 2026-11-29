@@ -128,3 +128,15 @@ c++ -std=c++17 -O3 window_native.cpp -o window_native
 ```
 
 The generic Lean theorem `TwoCoreFermatWindow.only` proves that a prime under 2^42 in the specified Fermat window must equal 167772161, assuming the finite progression table `clears` holds on its 349526 indices. The theorem passed the Lean kernel. The full table is a separate calculation.
+
+## Recursive donor bounds at 2^56
+
+With z ≥ 2^56, a second replay excludes 46 of the 263 remaining bases. It visits 32,107 states, leaving **217 of the original 1185 bases**. These exclusions apply to the even-exponent branch above.
+
+Write C(q) = (q+1)/(q−1). A simple prime q can receive at most one donor p, by the factorization of the unitary divisor sum. Assign each nonterminal donor to a single tag dividing p+1. Since p ≥ 2q−1, donor chains increase, and (1+1/p) C(2p−1) = C(p). The full contribution strictly past q is thus at most W₀(q) = C(2q−1), including the case of an empty chain.
+
+To bound one more step, enumerate p = 2iq−1 for 1 ≤ i ≤ N. Retain every candidate passing the necessary residue and primality filters. Its contribution is at most (1+1/p) Wₕ(p). For i > N the entire contribution is at most C(2(N+1)q−1). Take the largest of the bounds for these alternatives, then the smaller of this bound and Wₕ(q). This gives Wₕ₊₁(q) by induction. A composite passing the filters merely enlarges the bound. For tags already present in a search state, intersect this estimate with the eligible donors from the dyadic enumeration. The first group uses depth 2 and N = 24, the second depth 4 and N = 32. Each group records the exact state count for every excluded base.
+
+```sh
+python3 verify_chain_bases.py
+```
