@@ -87,3 +87,9 @@ Assume v₄₁(n) ≠ 2. Initializing the same product verifier with that exclus
 | 60 | 17 | 9 |
 
 Run `python3 without_41.py` for these five searches.
+
+The lower bound in the preceding paragraph improves to **a ≥ 64**. The two-branch reduction already forces 59 and 61 to exponent two when 41 has a different exponent. Starting with those two exact squares, the exhaustive product test in `exponent_56.py` excludes a = 56. Among 1,329 leaves, 197 require more odd prime factors than the remaining power of two allows and 1,132 have insufficient abundance. Independent code using multiplicative orders also excluded this case.
+
+The same program excludes **a = 76** in 67 nodes and **a = 84** in 723 nodes in the same branch. When assessing a possible prime power pᵉ, count the factors of two in pᵉ+1 and reserve one for every other mandatory odd component. If that uses every remaining factor of two, any prime dividing pᵉ+1 must already be present in the assigned or mandatory support. If the trial exponent for a mandatory prime reaches 24, the verifier allows the current power unconditionally as an abundance upper bound for larger exponents. Optional prime powers above the cutoff each receive a conservative abundance allowance.
+
+In **both** branches, a cannot be congruent to 68 modulo 136. Indeed 2⁶⁸ ≡ −1 modulo 17², so the same is true for 2ᵃ whenever a is an odd multiple of 68. Then 17² divides 2ᵃ+1 and therefore divides the unitary divisor sum 2n, although 17 occurs in n only once.
