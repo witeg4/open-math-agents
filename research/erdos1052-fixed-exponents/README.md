@@ -36,3 +36,15 @@ Independently replayed exclusions are listed below. Each row gives the exact exp
 | 19 | 718 |
 
 At exponent 12 the checker independently closed 3,827 leaves by the upper product bound, 1,924 by incompatible valuations, 335 by the lower product bound and 4,459 by the binary budget. As positive controls the search recovered 60 at exponent 2 and 87,360 at exponent 6.
+
+## Complete classification through exponent 15
+
+Ordering the odd prime powers by size gives a second exhaustive method. Running it at every positive binary exponent from 1 to 15 returns precisely 6 and 90 at exponent 1, 60 at exponent 2 and 87,360 at exponent 6. It returns an empty solution set at every other exponent in this range, including 14. The fifth known number has exponent 18. The conclusion is an exact finite-exponent restriction, independent of a bound on the size of n.
+
+    for a in $(seq 1 15); do python3 replay_ordered.py "$a"; done
+
+At a partial solution write A/B for the remaining product of (x+1)/x in lowest terms or before cancellation, and L for the remaining number of factors of two available. Every further odd prime-power component x must exceed the previous x and satisfy x≥B/(A−B) when A>B. Mandatory primes come from the already fixed factors of the unitary divisor sum. For a trial minimum y, each mandatory prime p contributes at most (w+1)/w, where w is its least power at least y with exponent large enough to cover the known incoming copies. If h mandatory primes remain, the other components contribute at most ((y+1)/y)^(L−h). This is a monotone upper bound on the remaining product and tends to one.
+
+The verifier finds the largest y for which that bound can still reach A/B by doubling and integer bisection. It enumerates every admissible next prime power in the resulting finite interval. A missing prime-table entry or an exhausted node budget raises an error. When only mandatory primes remain it enumerates their powers directly at any size. Ordering ensures that a genuine solution is included, and the positive binary cost of every row bounds the recursion depth by a+1. Equality at a leaf is checked in the original unitary product.
+
+At a=14, one implementation visited 90,416 states and used 1,038 finite branching intervals. The standalone verifier discards 62,698 incompatible children before recursing and visits the other 27,718 states. Its prime table extends to two million and all intervals requiring an optional prime fit inside that table; arbitrarily large mandatory powers are still included. At a=12 its conclusion also agrees with the earlier, separately structured 14,200-node certificate.
