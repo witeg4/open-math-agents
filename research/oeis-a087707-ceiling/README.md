@@ -13,7 +13,7 @@ Put g(x)=ceil(5x/3) on natural numbers. The (j+1)-st rational iterate is (5/3)g^
 | 68,630,377,364,883 = 3²⁹ | 81 | 61,144,259,590,120 |
 | 1,853,020,188,851,841 = 3³² | 84 | 1,659,680,381,073,458 |
 
-The largest times at depths 29 and 32 each occurred once. At depth 32 the two-block program used lengths 16 and 16 and checked 4,294,967,296 surviving orbits individually. The remaining starting numbers are covered by the depth-32 congruence partition. The CSV files report counts and least starters. No finite computation decides the general conjecture.
+The largest times at depths 29 and 32 each occurred once. At depth 32 the two-block program used lengths 16 and 16 and checked 4,294,967,296 surviving orbits individually. An independent depth-32 ternary search verified the same distribution. Every count and least starter agrees across the two methods after step 32. The earlier counts agree with the exact congruence formula. The CSV files report counts and least starters. No finite computation decides the general conjecture.
 
 The forward program appends ternary digits to the initial state. After d steps, changing the starting integer by 3^d times q changes the current integer by 5^d times q. If the current residue is zero, one arithmetic progression of starts can be counted at once. At the chosen cutoff every remaining starter is finished individually. Direct rational arithmetic verifies all counts and least starters up to 100,000.
 
@@ -28,6 +28,8 @@ c++ -O3 -std=c++17 meet.cpp -o meet
 python3 verify_small.py
 ./scan 68630377364883 27 > depth29.csv
 ./meet 14 15 > meet29.csv
+./scan 1853020188851841 32 > depth32.csv
+./meet 16 16 > meet32.csv
 python3 test_meet.py
 ```
 

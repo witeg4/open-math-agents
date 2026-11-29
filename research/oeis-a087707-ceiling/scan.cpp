@@ -28,7 +28,7 @@ struct Scan {
         }
         record(d+1,n,1);
     }
-    void visit(unsigned d, U r, U y, U period, U slope) {
+    void visit(unsigned d, U r, Wide y, U period, Wide slope) {
         if (r>bound) return;
         if (d==depth) {
             for (U q=0; q<=(bound-r)/period; ++q) {
@@ -40,12 +40,12 @@ struct Scan {
         for (U digit=0; digit<3; ++digit) {
             U start=r+period*digit;
             if (start>bound) continue;
-            U at=y+slope*digit;
+            Wide at=y+slope*digit;
             if (at%3==0) {
                 U first=start?start:3*period;
                 if (first<=bound) record(d+1,first,1+(bound-first)/(3*period));
             } else {
-                U next=(at/3)*5+((at%3)*5+2)/3;
+                Wide next=(at/3)*5+((at%3)*5+2)/3;
                 visit(d+1,start,next,period*3,slope*5);
             }
         }
@@ -54,7 +54,7 @@ struct Scan {
 int main(int argc,char **argv) {
     if (argc!=3) return 1;
     Scan s{std::stoull(argv[1]),unsigned(std::stoul(argv[2]))};
-    if (s.depth>27 || s.bound>1000000000000000000ULL) return 2;
+    if (s.depth>39 || s.bound>4052555153018976267ULL) return 2;
     s.visit(0,0,0,1,1);
     U total=0;
     std::cout << "steps,count,least_start\n";
