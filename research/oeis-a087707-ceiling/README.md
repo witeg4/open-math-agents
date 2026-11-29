@@ -11,8 +11,9 @@ Put g(x)=ceil(5x/3) on natural numbers. The (j+1)-st rational iterate is (5/3)g^
 | 100,000 | 29 | 42,013 |
 | 282,429,536,481 = 3²⁴ | 71 | 19,684,709,423 |
 | 68,630,377,364,883 = 3²⁹ | 81 | 61,144,259,590,120 |
+| 1,853,020,188,851,841 = 3³² | 84 | 1,659,680,381,073,458 |
 
-At depth 29 the largest time occurred once. The CSV files report counts and least starters. No finite computation decides the general conjecture.
+The largest times at depths 29 and 32 each occurred once. At depth 32 the two-block program used lengths 16 and 16 and checked 4,294,967,296 surviving orbits individually. The remaining starting numbers are covered by the depth-32 congruence partition. The CSV files report counts and least starters. No finite computation decides the general conjecture.
 
 The forward program appends ternary digits to the initial state. After d steps, changing the starting integer by 3^d times q changes the current integer by 5^d times q. If the current residue is zero, one arithmetic progression of starts can be counted at once. At the chosen cutoff every remaining starter is finished individually. Direct rational arithmetic verifies all counts and least starters up to 100,000.
 
@@ -41,3 +42,5 @@ For the assigned case x≡8 mod 9, the scaled initial states are the positive mu
 ## How long two orbits agree
 
 Two starting states x<y have identical residues mod 3 along the first L iterates if and only if 3^L divides y−x. Thus their longest common initial word has length exactly v₃(y−x). For any survivor whose first J+L residues are nonzero, all J+1 length-L binary words starting at positions 0 to J are distinct when 5^J(n+1)≤3^(J+L). Indeed, 3^J(g^J(n)+1)≤5^J(n+1), so the positive differences of the relevant starting states are all below 3^L.
+
+In a direct test of one million positive starts congruent to 2 modulo 3, summing the lengths of completed runs reproduced every original return time. The record 71-step trajectory from 19,684,709,423 used 19 accelerated rounds.
