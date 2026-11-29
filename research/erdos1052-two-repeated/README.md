@@ -3,7 +3,7 @@
 Consider the Erdős #1052 step in which the repeated odd primes are w and z, with 2,100 ≤ w ≤ 24,989, z ≥ 54,525,953, and z ≡ 2 mod 3. The ordinary odd prime divisors below 2,100 are exactly 3, 5, 7, 19, 31, 223 and 607. The step also requires z to divide the Fermat number at index t ≥ 20. Write f for the exponent of w in n.
 
 * If f is odd, **w is one of 3,967, 7,933, 8,191, 16,381 and 19,423**. Every prime divisor of f is at least 37.
-* If f is even, **16 divides f**. The certificates cover every one of the 2,445 primes in the entire w interval at each of the three excluded valuations. They use neither the upper abundance window nor an assumption that w occurs to a specified exact exponent.
+* If f is even, **32 divides f**. The certificates cover every one of the 2,445 primes in the entire w interval at each of the four excluded valuations. They use neither the upper abundance window nor an assumption that w occurs to a specified exact exponent.
 
 ## The odd case
 
@@ -19,7 +19,7 @@ For each of these five bases and each odd prime j below 37, `odd-short.json` rec
 
 For h = 1, 2 or 3, suppose f is an odd multiple of 2^h. The integer w^(2^h)+1 then divides w^f+1. Start a path at any odd prime factor of that seed and move from a simple prime p to an odd prime factor of p+1. Every reached prime divides n. The verifier checks that each intermediate prime differs from both repeated primes. A forbidden small prime, a repeated ordinary factor in one term, or two distinct terms supplying the same ordinary prime gives a contradiction. In nine low-layer certificates the seed has two distinct large factors congruent to 2 modulo 3. At most one can be z, and the other's successor would supply a second copy of 3.
 
-At h = 3 some intermediate primes are ruled out as possible values of z by the Fermat hypothesis. The order of 2 modulo z is exactly 2^(t+1), so 2^21 divides z−1. The h = 1 and h = 2 certificates use only the size and residue of z. Prime certificates use complete factorizations of p−1 and witnesses of order p−1. Small leaves are checked by trial division. Each modular hit and every edge is replayed directly.
+At h = 3 and h = 4 some intermediate primes are ruled out as possible values of z by the Fermat hypothesis. The order of 2 modulo z is exactly 2^(t+1), so 2^21 divides z−1. The h = 1 and h = 2 certificates use only the size and residue of z. Prime certificates use complete factorizations of p−1 and witnesses of order p−1. Small leaves are checked by trial division. Each modular hit and every edge is replayed directly.
 
 ## Verification
 
@@ -30,6 +30,7 @@ python3 verify_band.py
 python3 verify_odd_short.py
 python3 verify_even.py
 python3 verify_higher.py 3
+python3 verify_higher.py 4
 ```
 
 Lean has also checked the general soundness of the five path endings in `lean/Records.lean`. The theorem `TwoCoreRecords.rejects` converts a verified path into a contradiction under the stated number-theoretic hypotheses. The theorem `TwoCorePrimeTable.sound` verifies the Lucas primality table by induction over the candidate prime. The finite records above can already be replayed with Python.
