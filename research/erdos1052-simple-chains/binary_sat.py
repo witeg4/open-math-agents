@@ -58,7 +58,7 @@ class Formula:
                 "".join(" ".join(map(str,c))+" 0\n" for c in self.clauses)).encode()
 
 
-def model(initial,children,k):
+def model(initial,children,k,repeated_base=None):
     seeds=Counter(initial)
     rows={}
     nodes={q for q in initial if q>=7}
@@ -79,7 +79,7 @@ def model(initial,children,k):
         for q,e in sorted(row.items()):
             donors[q].append((simple[t],e))
     for q in sorted(nodes):
-        if q not in rows:
+        if q==repeated_base or q not in rows:
             formula.add(-simple[q])
         formula.one_when(simple[q],seeds[q],donors[q])
         formula.add(-simple[q],-marked[q])

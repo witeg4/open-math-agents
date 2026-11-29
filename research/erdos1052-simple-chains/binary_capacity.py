@@ -29,7 +29,7 @@ def read_data():
     return roots,children
 
 
-def capacity(initial, children):
+def capacity(initial, children, repeated_base=None):
     @lru_cache(maxsize=None)
     def best(state):
         if not state:
@@ -37,7 +37,7 @@ def capacity(initial, children):
         q,from_binary,from_simple=state[-1]
         others=state[:-1]
         leave=best(others)+int(from_simple==1)
-        if from_binary+from_simple!=1:
+        if q==repeated_base or from_binary+from_simple!=1:
             return leave
         additions=Counter(p for p in children[q] if p>=7)
         if not additions:

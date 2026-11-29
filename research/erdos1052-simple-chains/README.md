@@ -46,6 +46,26 @@ For every exponent **1 ≤ a ≤ 120**, at most **12** distinct marked primes ca
 
 The data factor each binary shift and every reachable simple shift. Each displayed factorization is checked by multiplication. All the factors have recursively checked Lucas primality certificates. At a candidate prime q ≥ 7, count its occurrences in the binary shift and in the selected simple shifts separately. To make q a simple node requires exactly one occurrence in their union. A marked q stays outside the simple nodes and occurs exactly once among the selected simple shifts. It may also occur in the binary shift. Each simple node contributes the complete factorization of q+1. Dropping smaller primes is valid since their descendants are all smaller still. Additional suppliers outside this forest can only remove configurations from consideration.
 
-Run `python3 binary_capacity.py` for the bounds by exponent. An independent Boolean encoding tests whether each claimed maximum is attainable and whether one more marked prime is possible. Run `python3 binary_sat.py /path/to/cadical /path/to/lrat-checker replay.jsonl` with CaDiCaL's LRAT output and a two-argument LRAT checker. All 120 larger values yielded checked refutations. The manifest `binary-120.jsonl` records the upper-bound formula digest, the attainable relaxed marks, and the selected simple primes for each exponent.
+At **a ≤ 128** the maximum increases to **14**, first at a = 121. Run `python3 binary_capacity.py` for the bounds by exponent. An independent Boolean encoding tests whether each claimed maximum is attainable and whether one more marked prime is possible. Run `python3 binary_sat.py /path/to/cadical /path/to/lrat-checker replay.jsonl` with CaDiCaL's LRAT output and a two-argument LRAT checker. All 128 larger values yielded checked refutations. The manifest `binary-128.jsonl` records the upper-bound formula digest, the attainable relaxed marks, and the selected simple primes for each exponent.
 
 Lean also checked `RootChains.terminal` and `RootMassDyadic.root_capacity` from source. The latter uses the entire power of two in every simple shift. Their axiom reports contain only `propext`, `Classical.choice` and `Quot.sound`.
+
+The independent largest-prime-first verifier `verify_thresholds.py` extends the sharp local root thresholds through twenty distinct marks. Ten require a root of at least 32,343,721,708,297. Twenty require at least 28,965,206,179,234,893,331,107,480,558,421. The script enumerates every smaller admissible direct product, checks an explicit compositeness witness for each candidate and verifies Lucas primality certificates for the attaining roots. The pruning inequality above excludes indirect trees throughout each tested interval.
+
+## The branch funded by a repeated odd prime power
+
+A single repeated odd prime power bᵉ ≤ 10¹⁰ can fund **at most six distinct marked primes** through all its simple-prime roots combined. This covers all 10,052 odd prime powers in the range with e ≥ 2. Its base b cannot be a simple node. An actual marked prime may equal b. The smallest donor attaining six in the relaxation is 35,291². It reaches the distinct marks 7, 11, 13, 19, 23 and 89. Every attainable example here refers to the simple-shift constraints alone.
+
+A separate proof bounds the number of marks beneath each simple node t by summing, over primes q ≥ 7 occurring exactly once in t+1, the larger of one and the bound beneath q. Each such q can itself be marked or can be used as a simple node. Applying this upper bound to the distinct possible simple roots excludes a seventh mark in 10,043 cases. A SAT encoding with checked LRAT refutations excludes it in the remaining nine.
+
+Across **all** these small donors together, the set of possible marked prime values has size **5,630**. The largest is 2,488,064,281. For individual reachability one may keep only the path from a donor to the marked prime. Every retained simple prime still has exactly one incoming occurrence and the marked prime still has one occurrence in the selected simple shifts. Conversely each surviving path realizes the marked value in the relaxation. Two traversals agreed on the set for every donor.
+
+Run the checks from this directory:
+
+```sh
+python3 repeated_capacity.py 10000000000
+python3 verify_repeated.py /path/to/cadical /path/to/lrat-checker repeated-replay.json
+python3 check_union.py
+```
+
+The manifest `repeated-10b.json` records the nine upper-bound formula digests and the six-mark witness. Lean checked the general unique-donor assertion in `RootSource.lean`.
