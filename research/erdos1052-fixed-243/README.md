@@ -6,6 +6,7 @@
 |---|---|
 | 1 through 127 | The forced odd prime support and full unitary identity are checked separately at every exponent. |
 | Odd a≥128 | The seed supplies a factor of 3. The dyadic search with four available copies of 3 is exhausted. |
+| All even a≥128 | A single distinguished-prime search exhausts 311,094 states. The three rows below give an independent check by Fermat index. |
 | Even a≥128, with t=v₂(a) from 1 through 4 | The mandatory Fermat divisor supplies a fixed set of prime components. Exact abundance bounds exhaust the four residual searches. |
 | t from 5 through 10 | Certified Fermat factors force a repeated prime outside 3 or more than five factors of 3. |
 | t≥11 | A prime R≡2 modulo 3 from the seed has R≡1 modulo 2¹². The dyadic search exhausts all remaining supports. |
@@ -93,3 +94,13 @@ The kernel-checked theorem `Fixed243Start.from_balance` turns the integer balanc
 
 
 `Fixed243Conditional.from_numeric` now proves the exact hypotheses and conclusion of the assigned H2, with one explicit premise: `Fixed243Search.closed 66 4 Fixed243Search.first = true`. It takes the upstream unitary-perfect definition as input and derives the initial integer balance. The extraction uses the upstream `kernel_balance_one` theorem and follows the proof in MrSeizy’s PR #50996. The remaining work on this assigned case is certifying that Boolean value within the official checker’s time limit.
+
+## One search for every even a ≥ 128
+
+The even cases can also be checked together. For even a, the seed 2ᵃ+1 is congruent to 2 modulo 3. It has a prime divisor R congruent to 2 modulo 3. The order of 2 modulo R divides 2a and does not divide a, so its 2-adic valuation is v₂(a)+1, at least two. In particular R is 1 modulo 4. Write R=6h−1. The odd part of R+1 is 3h. Canceling the factor 3 in 3h against 3⁵ leaves four copies of 3 as labels. The other factor h is paid for when R is selected. The compulsory simple primes 61 and 31 contribute shifted odd parts 31 and 1, respectively. They are distinct from R because both are 1 modulo 3. This gives the initial labels (3,3,3,3) and initial abundance (62/61)(32/31).
+
+The search records whether it has already chosen R. In [L,2L), it first selects the ordinary primes and pays for their shifted odd parts from the available labels. If R lies in this interval, h=(R+1)/6<L. Every prime dividing h is smaller than the remaining ordinary primes. Thus h divides the unused label product and must be paid for in the same interval. Choosing R then multiplies the abundance by (R+1)/R. The code checks that a chosen root is distinct from the ordinary primes. R supplies no new label, since its occurrence on the right of the odd balance has already been canceled against its occurrence in the seed.
+
+Before R has been chosen, one must also bound its contribution to future abundance. If its h is not entirely represented by current labels, h has a prime factor at least L, and R is at least 6L−1. Otherwise the search explicitly tests all represented h. Every admissible R passes the test 2^(2·oddpart(R−1)) ≠ 1 modulo R. This follows from the order condition above. The abundance bound for all other remaining primes is the one proved in the preceding sections.
+
+Run `python3 check_even.py` in this directory. Exact integer comparisons exhaust 311,094 states, with all branches closed by 2⁷²−1. A separate run using exact rational numbers produced the same state count at every level. A rational run with sharper label and Mersenne-prime bounds also closed by that cutoff, after 261,771 states. This gives a second proof of the even case without the individual Fermat-factor lookups used above.
