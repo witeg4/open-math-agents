@@ -24,6 +24,24 @@ Indeed the product of the terms (1−2^(−kᵢ)) is at least 1−Σᵢ 2^(−k�
 
 In particular Ω(Fₜ) ≤ Ω(c)+⌊√(2ᵗ)⌋. The bound counts multiplicities. Keeping all prime exponents in the sum, the prime number theorem gives m = O(2^(t/2)/√t) as t tends to infinity, from Σᵢ₌₁ᵐ pᵢ ≫ m² log m. These necessary bounds allow growth with t. The desk's target is a bound depending only on c.
 
+### Branching consumes the same allowance
+
+There is a stronger count for descendants of the chosen seed D. Start with U=D and the full set S. The residual divisibility is
+
+    U ∏_{p∈S} d(p) | c ∏_{p∈S} p.
+
+When p∈S divides U and d(p)>1, write U=pv, replace U by v d(p), and erase p from S. Cancel p on the two sides to recover the same residual divisibility for the updated state. U decreases since d(p)≤(p+1)/2<p. Its factor count increases by exactly Ω(d(p))−1. Repeat in descending prime order. At every stage the proof of (1) applies directly to the residual divisibility, the new integer is at most D, and the remaining terminal primes are a subset of the original terminal primes.
+
+Consequently, for D=Fₜ one has
+
+    Ω(Fₜ) + Σ over expanded p of (Ω(d(p))−1) ≤ Ω(c) + K(t),
+
+where K(t) is any upper bound for the number of distinct Mersenne exponents with sum at most 2ᵗ+1, including every numerical bound in the table below. This inequality holds even for a partial sequence of expansions. Indeed the left side is exactly the multiplicity of the resulting U, to which the ordered bound applies since U≤Fₜ.
+
+In the active problem a branching grandchild arises when a simple Fermat root q has prime half h=(q+1)/2∈S and z=d(h) has at least two distinct prime factors. Processing q introduces h, and processing h charges at least one additional unit. The halves are distinct for distinct q, and h<q guarantees the descending order processes q first. All such q were already counted in Ω(Fₜ). Thus twice the number of these branching roots is at most Ω(c)+K(t). The same argument charges Ω(z)−1 for each individual grandchild.
+
+The generic Lean theorem `FermatSeedRanks.cutoff` proves (1) under the residual divisibility hypotheses; the separate ordered-product argument gives the stated bounds on K(t).
+
 **Finite improvements.** A Mersenne prime 2ᵖ−1 has prime exponent p. We can sharpen the exponent sum by removing candidates proven composite. The script `mersenne_rank_envelope.py` checks the prime exponents up to 4,096. For each it either finds a proper divisor of 2ᵖ−1 or evaluates the Lucas–Lehmer recurrence. Beyond the cutoff the calculation retains every prime exponent, so it makes no assumption about undiscovered Mersenne primes.
 
 | Fermat index t | Upper bound for Ω(Fₜ)−Ω(c) |
