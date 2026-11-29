@@ -24,3 +24,24 @@ The script bounds the sum over 41 ≤ p < 30000 by including every integer copri
 Both upper bounds are below the required lower bound. The exact fractions and comparisons can be reproduced with `python3 check.py` using the standard library.
 
 Finally 29²+1 = 2·421. The prime 421 divides n and lies outside the simple list, so 421² divides n. The analogous prime factors for 59²+1 and 61²+1 are 1741 and 1861. If the corresponding square is an exact component, the resulting prime also divides n at least twice. In the remaining alternative 41²+1 = 2·29² supplies both copies of 29.
+
+## The two remaining alternatives
+
+If 41 does not occur to exponent two, **both 59 and 61 occur to exponent two**. In that case both 1741² and 1861² divide n. Moreover, at least twelve distinct primes in [41, 30000) occur to exponent two. Without any condition on 41, at least five distinct primes in that interval occur to exponent two.
+
+To see the additional constraints, use ∏(1+p^e) = 2n, where the product runs over the exact prime powers of n. The component 13¹ supplies a factor of 7 through 13+1. Since 7 occurs only once in n, any remaining prime with 7 dividing p³+1 has exponent different from three. When a prime is absent or is not an exact square, give it an upper contribution of 1/p⁴ in that case, and 1/p³ otherwise. As before, only p ≡ ±1 mod 5 can occur to exponent two.
+
+Each of 13, 17, and 37 occurs once in n. For each such r, at most one exact square can satisfy r | p²+1. Assign each square meeting any of the three tests to the first r it meets, in the order 13, 17, 37. For squares meeting no test, allow the full square contribution. In each assigned group add only the largest possible increase from the nonsquare contribution to the square contribution. Composites coprime to the wheel are admitted as extra candidates.
+
+| Exponents two excluded at | Baseline units | Extra units for 13, 17, 37 | Total units |
+|---|---:|---:|---:|
+| 41 and 59 | 1,164,614,649 | 83,395,816 + 126,230,748 + 31,035,655 | 1,405,276,868 |
+| 41 and 61 | 1,183,133,156 | 83,395,816 + 126,230,748 + 31,035,655 | 1,423,795,375 |
+
+In both rows, 1/29² + (total units)/10¹² + 1/(2·29999) is strictly less than 2705139/1026115376. This proves the asserted alternative. The script also checks the inequality with a second enumeration that accounts for all the scarce factors of each square at once.
+
+To verify the counts, record which of 13, 17, 37 have been used and the number of squares selected. For each candidate, add its nonsquare contribution to every state. Alternatively, if its square is allowed and uses none of the previously used factors, add its square contribution and increment the count. Keep the largest sum for each state. Capping the count at four gives 1,379,658,967 units. After excluding 41², capping it at eleven gives 1,422,559,476 units. After excluding both 59² and 61², capping it at eight gives 1,399,666,782 units. Each total is too small by the same rational comparison.
+
+The nine simple factors supply 19 powers of two in ∏(1+p^e), and 3⁵+1 supplies two more. The exact square 29² and each of the counted squares contribute one apiece. Consequently a+1 ≥ 22+k for k such squares. Using 4 | a gives **a ≥ 28** in every case, **a ≥ 36** if 41 is not an exact square, and **a ≥ 32** if neither 59 nor 61 is an exact square.
+
+Run `python3 packing.py` alongside `check.py` to reproduce the table and all three count bounds using integer arithmetic and exact fractions.
