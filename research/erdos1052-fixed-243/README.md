@@ -82,3 +82,7 @@ If this finite closure has no conflict, every forced simple prime has exactly on
 | 4 | 7, 11, 31, 61, 83, 331, 65537 | 1 | 2⁵−1 |
 
 At each index from 5 through 10 the certified roots already force more than five demands at 3. The verifier checks the relevant order congruences, primality certificates and shifted factorizations directly. A separate depth-first enumeration also exhausted all four consistent initial supports. The original finiteness question for general unitary perfect numbers remains open.
+
+## Lean verification in progress
+
+The `lean` directory contains checked pieces of the formalization for the assigned case. `Fixed243Initial` derives the exact odd balance and order condition. `Fixed243Remove.start` cancels the five required simple primes. `Fixed243Slab.step` proves the interval cancellation, `Fixed243Mass.residual` gives the multiplicative bound, `Fixed243Potential.local_bound` proves its local inequality, and `Fixed243Terminals.bound` bounds all remaining Mersenne contributions. `Fixed243PrimeTest.probable` and `Fixed243Divisors` prove the necessary primality test preserves every prime and that the divisor operations cover all true assignments. Each of these results passed the Lean 4.33.1 kernel and its standard-axiom audit. Evaluating `Fixed243Search.closed 66 4 Fixed243Search.first` in Lean returned true. The end-to-end soundness theorem and the official checked submission are still in progress.
