@@ -56,3 +56,30 @@ All 416 visited states for w = 7933 and all 1,017 for w = 16381 close. The lower
 python3 verify_fermat_window.py
 python3 verify_abundance.py
 ```
+
+## A lower bound on the larger repeated prime in every case
+
+The same cross-divisibility assumptions imply **z ≥ 2^50**, including when f is even. Once f is known to be even, the [four seed layers](../erdos1052-two-repeated) give 32 dividing f.
+
+The two repeated primes are distinct. Both exceed 4, so the factor (z+1)/(z−4) in the given envelope is greater than 1. Thus (w+1)/(w−4) < 2101/2097, which gives 4w > 10501. Together with 4 dividing w−1 and w ≤ 24989, this leaves exactly 1185 primes w.
+
+For each permitted index t the progression sieve tests every possible Fermat prime below 2^50. It skips only multiples of small primes that are strictly smaller than the candidate, and then tests the defining congruence by modular exponentiation. The resulting pairs (t,z) are (21,4485296422913), (23,167772161) and (26,76861124116481).
+
+For each pair (z,w), calculate the order o of z modulo w using the complete factorization of w−1. The replay checks that the claimed power gives 1 and division of the order by any prime factor destroys that equality. Since z^g is −1 modulo w, o is even and g is an odd multiple of j = o/2. Because g is even, 4 must divide o. For each remaining pair, the prime factor paths start at z^j+1. All intermediate ordinary primes have a successor that must supply its odd factors to n.
+
+Two paths use a larger mandatory seed. In those pairs w is 2 modulo 3. Write N = z^g+1. Its factor of 2 occurs exactly once, and N/2 is 1 modulo 3. Among its odd prime factors only w can be 2 modulo 3. Indeed, 5 is already supplied by the successor of 19, z does not divide its own term, and every other ordinary prime 2 modulo 3 would supply a second 3 through its successor. It follows that the exponent of w in N is even. Since w divides N, w² divides it. The replay checks w² does not divide z^j+1. Writing z^j = −1+wc and g = jh with h odd, the binomial expansion modulo w² gives N = hwc modulo w². Hence w divides h and z^(jw)+1 divides N. These two lifted paths apply to (z,w) = (167772161,7937) and (76861124116481,2753).
+
+| z | Excluded by order | Excluded by prime paths | Excluded by abundance |
+|---:|---:|---:|---:|
+| 167772161 | 389 | 796 | 0 |
+| 4485296422913 | 375 | 810 | 0 |
+| 76861124116481 | 401 | 783 | 1 |
+
+The final entry is w = 19777, which cannot have an odd exponent by the five-base classification. Its specific z exceeds 2^46. With Z = 2^46, f ≥ 32, initial tag list [31,223,607] and initial abundance 1, the same exact weight argument above closes all 1302 visited states. One can now apply the stronger uniform cutoff 2^50 to the other even-exponent cases.
+
+```sh
+python3 check_large_window.py
+python3 verify_cross_orders.py
+```
+
+The Lean module `lean/CrossMass.lean` verifies the multiplicative weight bound and the finite product estimate for omitted positive terms. Its supporting modules are in the [fixed-243 formalization](../erdos1052-fixed-243/lean).
