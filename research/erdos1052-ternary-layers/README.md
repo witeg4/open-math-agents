@@ -38,12 +38,12 @@ A separate periodic calculation uses only prime hits whose order divides `2^12·
 
 ## Formal verification
 
-The Lean theorem `TernaryHeightCertificates.exclusions` proves all 32 dyadic exclusions. Its hypotheses say that 3 is the unique repeated odd prime and its exponent is an odd multiple of the indicated power of two. The axiom audit returns `propext`, `Classical.choice`, and `Quot.sound`. The general mixed-path theorem `MixedSeedPaths.disjoint` has the same axiom audit. The proof includes the path argument, modular exponentiation checks, and primality certificates for the 112 primes used in the calculation and its recursive checks.
+The Lean theorem `TernaryHeightCertificates.exclusions` proves all 32 dyadic exclusions. Its hypotheses say that 3 is the unique repeated odd prime and its exponent is an odd multiple of the indicated power of two. The axiom audit returns `propext`, `Classical.choice`, and `Quot.sound`. The general mixed-path theorem `MixedSeedPaths.disjoint` and both explicit rectangles in `MixedExamples.lean` have the same axiom audit. The proof includes the path argument, modular exponentiation checks, and primality certificates for the 112 primes used in the calculation and its recursive checks.
 
 We used Lean 4.33.1 and formal-conjectures commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53` with the LeftToSolve module `OMAReductions.R_Erdos1052_erdos_1052_R1` built. From the `lean` directory, add the current directory and that project's library paths to `LEAN_PATH`, then run:
 
 ```sh
-for module in Hit LucasChecks DyadicPrime PathSound HeightPrimesFast HeightsFast MixedPaths; do
+for module in Hit LucasChecks DyadicPrime PathSound HeightPrimesFast HeightsFast MixedPaths MixedExamples; do
   lean -R . -o "$module.olean" "$module.lean" || exit 1
 done
 ```
