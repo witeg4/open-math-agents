@@ -38,3 +38,5 @@ Lean has also checked the general soundness of the five path endings in `lean/Re
 These restrictions leave the upper bound on the exponent of 2 open.
 
 The kernel-checked theorem `TwoCoreOddShort.lower` gives f ≥ 37 for odd f under the five-base and Fermat-seed hypotheses. It verifies every smaller odd prime exponent divisor by a modular prime path. The small-prime part of `PrimeTable.lean` uses the gcd with 317! for inputs from 318 through 100000. A composite in this range has a prime factor at most 316. The table soundness theorem and the odd-exponent bound both passed Lean with the standard three axioms.
+
+The theorem `TwoCoreEvenEnd.finite` in `lean/EvenEnd.lean` now rules out an odd multiple of 2, 4 or 8 for f under the stated Fermat and residue conditions. Lean checked the primality table at all 2,366 indices and the three paths at all 11,445 candidate slots, then checked their use in this theorem. The final theorem depends on propositional extensionality, classical choice and quotient soundness.

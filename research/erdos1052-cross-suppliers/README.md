@@ -146,3 +146,16 @@ python3 verify_chain_bases.py
 The four conclusions in `lean/OddCrossFinite.lean` check the terminal budgets and the recursive searches for 7933 and 16381. The checker rounds each rational upper budget upward to a multiple of 2^(−128) and verifies the rounded values by integer cross multiplication. An ordinary candidate can be discarded as composite only if its proposed factor divides it exactly and lies strictly between 1 and the candidate. The same rule applies to the precomputed terminal lists. Missing factor hints leave the candidate in the search.
 
 Compared with the earlier exact rational replay, rounding adds one visited state for 16381. The new searches close at 416 and 1,018 states respectively. The Lean file checks both computations. The argument that relates the search states to an arbitrary unitary perfect number uses the abundance and donor inequalities above.
+
+## Fixed Fermat factors and forced orders
+
+The native progression sieve returned no hits in [2^56,2^58). Together with the preceding intervals, this raises the lower bound on z to **2^58**. The separate theorem `CrossWindow.lower` in `lean/WindowResult.lean` joins the fully checked window below 2^42 to the checked successor obstruction there.
+
+At each of the following fourteen indices, a specific prime factor of Fₜ is 2 modulo 3 and larger than w. It must be z. Any other such large prime divisor of n would be simple and its successor would give a second copy of 3 in 2n. The prime factor and its Fermat congruence are checked directly. For every one of the 217 eligible values of w, the verifier then computes the multiplicative order of z modulo w. Since the exponent g is even and w divides z^g+1, this order must be divisible by four. Half of the order, j, divides g with odd quotient. Every divisor of zʲ+1 therefore divides z^g+1.
+
+For each w with admissible order the record gives a prime path to a forbidden small divisor, a square of a simple prime, or two different rows supplying the same simple prime. Some records instead invoke the exact abundance bound with the recorded lower bound on z, which the known value of z satisfies. The computation covers t = 22, 28, 40, 65, 77, 91, 94, 107, 172, 178, 232, 316, 329 and 343. Index 77 was already excluded in the hypotheses. The other thirteen tighten this branch beyond the earlier list of 42. Primality of the Fermat factors is certified by Proth or complete Lucas witnesses. The replay checks all supporting factorizations and modular powers. The starting factors are from the [FermatSearch catalogue](https://www.fermatsearch.org/factors/faclist.php).
+
+```sh
+./window_native 56 58
+python3 replay_fixed_indices.py
+```
