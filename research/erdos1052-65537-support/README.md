@@ -47,3 +47,13 @@ For a nonterminal prime, assign its contribution to the smallest available ordin
 python3 verify_third.py
 python3 odd_abundance.py
 ```
+
+For each of the four surviving odd y, the exponent of y has no odd prime divisor below 37. If l divided that exponent, yˡ+1 would divide the y-component. Forty short certificates give either an odd residue-two divisor or a simple-prime path to a forbidden or occupied prime. Run `python3 verify_odd_multipliers.py` to check them.
+
+## A restriction for larger supports
+
+The 143 coprime-divisor witnesses apply before imposing |S|=3. Let L consist of those witness primes l dividing a/16. Each l forces two distinct repeated residue-two primes from (2^(16l)+1)/W. Both differ from W. The pairs for distinct l are disjoint. Indeed, if an odd prime q divides both 65536ˡ+1 and 65536ᵐ+1 for coprime odd l and m, the order of 65536² modulo q divides gcd(l,m)=1. Its square is therefore 1, and its lth power being −1 forces 65536 itself to be −1 modulo q. Hence q=W.
+
+Consequently |S| ≥ 1+2|L|. The 44-prime support cap allows **at most 21** of these 143 primes to divide a/16, including in the four-or-more branch. The Lean kernel checked the coprime-divisor lemma in `lean/BinaryCuts.lean`, the order and disjoint counting argument in `lean/ManyBinary.lean`, and the binary row's single W in the three-prime case in `lean/BinaryIsolation.lean`. These import the elementary residue lemmas in `lean/Paired.lean`.
+
+The donor test in `lean/MinimalSeed.lean` proves that if both b^e and b^(2^k) are −1 modulo W, then e is an odd multiple of 2^k. The smaller seed therefore divides the component. When W is its only possible odd residue-two prime and 2^k is even, `lean/EvenComponent.lean` shows W² must divide it. A modular calculation modulo W² can rule out that donor.
