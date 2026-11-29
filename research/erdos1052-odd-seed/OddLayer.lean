@@ -1,3 +1,4 @@
+import OddPrimeParity
 import Mathlib.NumberTheory.Multiplicity
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic
@@ -32,29 +33,6 @@ theorem odd_quotient (x r : ℕ) (hx : x%3=2) (hr : r%2=1) :
       rw [hx']
       omega
 
-/-- The mod-three prime witness from the existing Erdos1052 reductions. -/
-private theorem exists_two (n : ℕ) : n%3=2 → ∃ p, p.Prime ∧ p∣n ∧ p%3=2 := by
-  induction n using Nat.recOnMul with
-  | zero => norm_num
-  | one => norm_num
-  | prime p hp => intro h; exact ⟨p,hp,dvd_rfl,h⟩
-  | mul a b ha hb =>
-    intro h
-    rw [Nat.mul_mod] at h
-    have am := Nat.mod_lt a (by decide : 0<3)
-    have bm := Nat.mod_lt b (by decide : 0<3)
-    have e : a%3=2 ∨ b%3=2 := by
-      by_contra! hn
-      have a01 : a%3=0 ∨ a%3=1 := by omega
-      have b01 : b%3=0 ∨ b%3=1 := by omega
-      rcases a01 with aa | aa <;> rcases b01 with bb | bb <;> simp [aa,bb] at h
-    rcases e with ea | eb
-    · obtain ⟨p,hp,dv,ep⟩ := ha ea
-      exact ⟨p,hp,dv.trans (dvd_mul_right _ _),ep⟩
-    · obtain ⟨p,hp,dv,ep⟩ := hb eb
-      exact ⟨p,hp,dv.trans (dvd_mul_left _ _),ep⟩
-
-
 private theorem frobenius {p : ℕ} [Fact p.Prime] (x : ZMod p) (k : ℕ) :
     x^(p^k)=x := by
   induction k with
@@ -71,9 +49,9 @@ private theorem negative_root {q m : ℕ} (om : Odd m) :
 /-- Each occurrence of a prime ℓ ≡ 5 modulo 6 in an odd exponent has a
 prime divisor of the seed whose residue is 2 modulo 3 and whose order for
 the base -2 is precisely the corresponding power of ℓ. -/
-theorem layer (l k : ℕ) (prime : l.Prime) (residue : l%3=2) (ol : Odd l) :
+theorem layer_with_parity (l k : ℕ) (prime : l.Prime) (residue : l%3=2) (ol : Odd l) :
     ∃ q, q.Prime ∧ q%3=2 ∧ q∣2^(l^(k+1))+1 ∧
-      orderOf (-2 : ZMod q)=l^(k+1) := by
+      orderOf (-2 : ZMod q)=l^(k+1) ∧ Odd ((2^(l^(k+1))+1 : ℕ).factorization q) := by
   let x:=2^(l^k)
   have om : Odd (l^k) := ol.pow
   have hx : x%3=2 := by
@@ -81,7 +59,7 @@ theorem layer (l k : ℕ) (prime : l.Prime) (residue : l%3=2) (ol : Odd l) :
     rw [show x=2^(2*b+1) by dsimp [x]; rw [hb]]
     exact odd_power_mod_three 2 _ (by decide)
   obtain ⟨c,fac,cm⟩:=odd_quotient x l hx (Nat.odd_iff.mp ol)
-  obtain ⟨q,qp,qc,qr⟩:=exists_two c (cm.trans residue)
+  obtain ⟨q,qp,qc,qr,oddVal⟩:=OddPrimeParity.witness (cm.trans residue)
   have rootEq : 2^(l^(k+1))+1=(x+1)*c := by simpa only [pow_succ l k,pow_mul,x] using fac
   have dv : q∣2^(l^(k+1))+1 := rootEq ▸ qc.trans (dvd_mul_left c (x+1))
   let : Fact q.Prime := ⟨qp⟩
@@ -113,7 +91,11 @@ theorem layer (l k : ℕ) (prime : l.Prime) (residue : l%3=2) (ol : Odd l) :
       (cf.trans (Nat.factorization_eq_zero_of_not_dvd nql))
   have full := orderOf_dvd_of_pow_eq_one rq
   obtain ⟨j,hj,oj⟩ := (Nat.dvd_prime_pow prime).mp full
-  refine ⟨q,qp,qr,dv,?_⟩
+  have cpos : c≠0 := by intro z; rw [z,mul_zero] at fac; omega
+  have totalOdd : Odd ((2^(l^(k+1))+1 : ℕ).factorization q) := by
+    simpa only [rootEq,Nat.factorization_mul (Nat.succ_ne_zero x) cpos,Finsupp.add_apply,
+      Nat.factorization_eq_zero_of_not_dvd noOld,zero_add] using oddVal
+  refine ⟨q,qp,qr,dv,?_,totalOdd⟩
   by_contra bad
   have lt : j≤k := by
     by_contra! h
@@ -122,5 +104,12 @@ theorem layer (l k : ℕ) (prime : l.Prime) (residue : l%3=2) (ol : Odd l) :
   have small : orderOf (-2:ZMod q)∣l^k := oj ▸ pow_dvd_pow l lt
   exact noOld ((negative_root om).mpr (orderOf_dvd_iff_pow_eq_one.mp small))
 
+/-- The original order witness follows by forgetting its odd valuation. -/
+theorem layer (l k : ℕ) (prime : l.Prime) (residue : l%3=2) (ol : Odd l) :
+    ∃ q, q.Prime ∧ q%3=2 ∧ q∣2^(l^(k+1))+1 ∧
+      orderOf (-2 : ZMod q)=l^(k+1) := by
+  obtain ⟨q,qp,qr,dv,order,_⟩:=layer_with_parity l k prime residue ol
+  exact ⟨q,qp,qr,dv,order⟩
+#print axioms layer_with_parity
 #print axioms layer
 end OddSeedLayer
