@@ -26,6 +26,28 @@ Separate dyadic searches certify exclusions of all exponents with certain fixed 
 
 Combining the million-exponent manifest with all 32 verified dyadic valuation classes excludes **735,454 of the first million exponents**. The combined infinite union has lower natural density **at least 71.4256%**. In each entirely excluded valuation class the conditional density is one. In all other classes the CRT calculation above supplies the lower bound.
 
+## Interaction between the binary and ternary seeds
+
+Write `a` and `e` for the exponents of 2 and 3 in the unitary-perfect integer. Start one collection of paths at the ordinary prime divisors of `2^a+1` and one at those of `3^e+1`. In either collection an edge leads from a prime `p` to any prime at least 5 dividing `p+1`. The collections are disjoint. If two paths meet, trace them back through any common predecessor until two different donors supply the same ordinary prime. Their two terms in the unitary divisor sum force its square to divide `2n`.
+
+For example, all pairs with `a ≡ 6 mod 12` and `e ≡ 4 mod 8` are excluded. The two seeds supply 13 and 41, whose successors 14 and 42 both supply 7. Another excluded rectangle consists of odd multiples of 173 paired with odd multiples of 5. The seeds supply 4,153 and 61, whose successors both supply 31.
+
+With both exponents between 1 and 10,000 and root primes through one million, 3,291 binary exponents and 2,923 ternary exponents pass the separate tests. Of their 9,619,593 pairs, **1,788,309** have a cross-seed obstruction. Directly shared seed primes account for 191,202 of these. Following successors adds **1,597,107** pairs. The remaining 7,831,284 pairs are unresolved by these tests. One program computes a prime graph for each exponent, and a separate implementation reproduces the totals by propagating exponent bitsets down the graph.
+
+A separate periodic calculation uses only prime hits whose order divides `2^12·3^3·5^2·7·11·13`. The single-seed tests in that calculation exclude 60.4713% of all ordered pairs. Mixed collisions give an additional **4.4177 percentage points** for this fixed period and set of tests. Densities here refer to ordered pairs of exponents. The earlier one-dimensional density concerns the ternary exponent alone.
+
+## Formal verification
+
+The Lean theorem `TernaryHeightCertificates.exclusions` proves all 32 dyadic exclusions. Its hypotheses say that 3 is the unique repeated odd prime and its exponent is an odd multiple of the indicated power of two. The axiom audit returns `propext`, `Classical.choice`, and `Quot.sound`. The general mixed-path theorem `MixedSeedPaths.disjoint` has the same axiom audit. The proof includes the path argument, modular exponentiation checks, and primality certificates for the 112 primes used in the calculation and its recursive checks.
+
+We used Lean 4.33.1 and formal-conjectures commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53` with the LeftToSolve module `OMAReductions.R_Erdos1052_erdos_1052_R1` built. From the `lean` directory, add the current directory and that project's library paths to `LEAN_PATH`, then run:
+
+```sh
+for module in Hit LucasChecks DyadicPrime PathSound HeightPrimesFast HeightsFast MixedPaths; do
+  lean -R . -o "$module.olean" "$module.lean" || exit 1
+done
+```
+
 ## Reproduction
 
 The Python checks use the standard library. Run from this directory.
@@ -39,6 +61,9 @@ python3 verify_heights.py dyadic.json dyadic500.json
 python3 verify_early.py small-dyadic.json
 python3 verify_early.py wide.json
 python3 combined.py
+python3 mixed_search.py
+python3 audit_mixed.py
+python3 mixed_density.py
 ```
 
 To regenerate the main manifest, run `python3 seed_sieve.py replay.json` and compare it to `sieve-100k.json`. The exponent scan includes a certificate at index 128 for valuation seven. The prime test for the early and wide manifests verifies the full factorization of p−1 and an element of order p−1. An absent obstruction in any manifest records the extent of that search.
