@@ -85,3 +85,17 @@ python3 verify_cross_orders.py
 The checked Lean lemmas `CrossSeed.two_bases` and `CrossSeed.exclude_small_root` prove the two-base classification and the forbidden-911 path. The two large intermediate primes have their own Lucas witnesses in `lean/CrossSeedPrimes.lean`. The imports for the successor classification and primality table are in the [two-prime formalization](../erdos1052-two-repeated/lean).
 
 The Lean module `lean/CrossMass.lean` verifies the multiplicative weight bound and the finite product estimate for omitted positive terms. Its supporting modules are in the [fixed-243 formalization](../erdos1052-fixed-243/lean).
+
+## Even exponents for 880 small repeated primes
+
+For 849 of the 1185 admissible primes w, the abundance contradiction closes for **every** z ≥ 2^50 and every positive exponent f divisible by 32. The witness list contains the base and the number of visited states. The searches for these bases close after 388,168 states in total. A residue refinement closes another 31 bases after 31,956 states, leaving 305 possible bases.
+
+Here B starts with 31, 223 and 607, the initial abundance is 1, and the three repeated or binary factors are bounded using a ≥ 128, f ≥ 32 and g ≥ 2. If the processed ratio is R < T, every unprocessed simple prime p satisfies 1 + 1/p < T/R since the other factors contribute strictly more than 1. This lets the search skip empty dyadic intervals.
+
+For a tag q in B, increase its donor lower bound by looking through the next six dyadic intervals. Assign each nonterminal donor whose stripped odd part uses only tags to its least such tag. Below both 64L and 2q min(L,Z)−1, a donor assigned to q cannot contain z or another unprocessed odd prime in its successor, since its successor would then be at least 2q min(L,Z). All possible donors this small are among the enumerated tag products times powers of 2 and w. Use the first such donor or the cutoff, whichever is smaller, together with the bounds L and 2q−1. For future primes use the original weight. Multiplying the resulting donor inequalities gives the same cancellation as above. An unresolved branch is retained whenever the search reaches its cutoff. All comparisons are exact.
+
+Since z is 2 modulo 3, an ordinary prime p with p+1 = 2^k z must have k even. The total omitted weight for these terms is at most 2/(3Z), reducing the original tail bound by 4/(3Z). Also 2z−1 is a multiple of 3, so the first ordinary prime with z dividing p+1 is at least 4z−1. Slabs ending at or below this lower bound are safe to enumerate using w and the current tags alone. The second list records the 31 additional exclusions using these observations.
+
+```sh
+python3 verify_even_bases.py
+```

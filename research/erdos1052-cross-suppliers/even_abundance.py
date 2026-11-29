@@ -1,4 +1,4 @@
-"""Exact rational exhaustion of the two odd bases in the cross-divisibility case."""
+"""Exact rational abundance bounds for an even exponent of the smaller repeated prime."""
 from fractions import Fraction as F
 from functools import lru_cache
 from math import prod
@@ -13,7 +13,7 @@ assert TARGET==F(4196191,4194304)
 def ceiling(x):return F(x+1,x-1)
 class OpenBranch(Exception):
     pass
-def run(w,Z=2**46,limit=12000):
+def run(w,Z=2**46,limit=12000,lookahead=0,residue_bound=False):
     extra=0
     initial=(31,223,607)
     min_f=32
@@ -26,6 +26,8 @@ def run(w,Z=2**46,limit=12000):
     # over the omitted infinite strips before taking the reciprocal.
     kmax=100;imax=5;inv=sum((F(1,w**i) for i in range(imax+1)),F(0))
     tail=F(2*w,(w-1)*(Z-1))+2*(F(w,w-1)-inv)+F(2,2**kmax)*inv
+    if residue_bound:
+        tail-=F(4,3*Z)
     assert 0<tail<1
     terminals=sorted((1<<k)*w**i-1 for k in range(1,kmax+1) for i in range(imax+1)
                      if possible((1<<k)*w**i-1))
@@ -46,17 +48,32 @@ def run(w,Z=2**46,limit=12000):
                 v*=w
         assert len(set(p for p,d in pairs))==len(pairs)
         return sorted(pairs)
+    @lru_cache(None)
+    def capacity(L,tags):
+        # If p+1 contains an unprocessed factor beyond the charged q, then
+        # p+1 >= 2*q*L. A z factor forces p+1 >= 2*q*Z. Below both cutoffs
+        # d(p) is represented by current tags and every such p is enumerated.
+        floors={q:min((1<<lookahead)*L,2*q*min(L,Z)-1) for q in tags}
+        for n in range(lookahead):
+            for p,d in candidates(L<<n,tags):
+                if d>1:
+                    q=min(q for q in tags if d%q==0)
+                    floors[q]=min(floors[q],p)
+        return prod((ceiling(max(L,2*q-1,floors[q])) for q in tags),start=F(1))
     tally=Counter()
     def visit(L,tags,ratio):
         tally['visited']+=1
         if tally['visited']>limit:raise OpenBranch('visit limit')
         if ratio>=TARGET:
             tally['lower']+=1;return
-        upper=ratio*base*terminal_cap(L)
-        for q in tags:upper*=ceiling(max(L,2*q-1))
+        if lookahead:
+            gap=TARGET/ratio-1
+            minimum=1+gap.denominator//gap.numerator
+            L=max(L,1<<(minimum.bit_length()-1))
+        upper=ratio*base*terminal_cap(L)*capacity(L,tags)
         if upper<TARGET:
             tally['upper']+=1;return
-        if L>=Z:raise OpenBranch('cutoff')
+        if (2*L>4*Z-1 if residue_bound else L>=Z):raise OpenBranch('cutoff')
         pool=prod(tags);pairs=candidates(L,tags)
         for count in range(len(pairs)+1):
             for chosen in combinations(pairs,count):
