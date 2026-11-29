@@ -73,3 +73,17 @@ Start with the fixed prime powers 2³⁶, 3⁵, 29², and the nine simple primes
 For each mandatory prime p, bound its abundance by using the smallest exponent consistent with its lower multiplicity, earlier exclusions, R·(1+1/pᵉ) ≤ 1, and the unused multiplicities in 2n. For primes up to 10,000 outside the mandatory set, compute the same bounds. Each larger prime has prime power greater than 10⁸. Fill the available slots with the largest allowed abundance factors, using a separate allowance of 1+1/(10⁸+1) per slot for larger primes. Multiplying the bounds for the mandatory and optional primes gives an upper bound for the completed abundance ratio. The code tests exponents below 20 and uses the first higher power as a conservative upper bound on the abundance of all remaining exponents.
 
 If the upper bound is below one, the node closes. Otherwise choose a prime power appearing in the bound and split according to whether it is an exact component. The two children exhaust the possibilities, and the verifier checks every leaf with exact rational arithmetic.
+
+## The branch where 41 is absent or has a different exponent
+
+Assume v₄₁(n) ≠ 2. Initializing the same product verifier with that exclusion rules out **a = 40, 44, 48, 52 and 60**. Together with the preceding certificates, this gives **a ≥ 56** in this branch. For each of the five tests the optional prime-power cutoff is only 10⁶. All leaves close because the maximum possible abundance is too small.
+
+| a | Search nodes | Leaves closed by the product bound |
+|---:|---:|---:|
+| 40 | 11 | 6 |
+| 44 | 3 | 2 |
+| 48 | 35 | 18 |
+| 52 | 13 | 7 |
+| 60 | 17 | 9 |
+
+Run `python3 without_41.py` for these five searches.

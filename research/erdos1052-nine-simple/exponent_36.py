@@ -25,9 +25,9 @@ def factorization(value):
     return powers
 
 
-def verify(chosen, excluded, counts):
+def verify(chosen, excluded, counts, a=A, bound=BOUND, primes=PRIMES):
     counts["nodes"] += 1
-    components = {**FIXED, **chosen}
+    components = {**FIXED, 2: a, **chosen}
     ratio = Fraction(1, 2)
     used = Counter()
     for p, exponent in components.items():
@@ -36,10 +36,10 @@ def verify(chosen, excluded, counts):
         used.update(factorization(v+1))
 
     # Every selected shifted factor divides the product 2n.
-    capacities = {**components, 2: A+1}
+    capacities = {**components, 2: a+1}
     assert all(used[p] <= cap for p, cap in capacities.items())
     required = {p for p in used if p >= 41 and p not in chosen}
-    remaining = A+1-used[2]
+    remaining = a+1-used[2]
     if len(required) > remaining:
         counts["capacity"] += 1
         return
@@ -62,9 +62,9 @@ def verify(chosen, excluded, counts):
 
     compulsory = [smallest_power(p) for p in required]
     free = remaining-len(required)
-    optional = [(BOUND+1, 0, 0)]*free
+    optional = [(bound+1, 0, 0)]*free
     if free:
-        optional.extend(smallest_power(p) for p in PRIMES
+        optional.extend(smallest_power(p) for p in primes
                         if p not in required and p not in chosen)
     best = compulsory + sorted(optional)[:free]
     maximum = ratio * prod(Fraction(v+1, v) for v, _, _ in best)
@@ -72,11 +72,11 @@ def verify(chosen, excluded, counts):
         counts["product"] += 1
         return
 
-    choices = [(v, p, e) for v, p, e in best if p and v <= BOUND]
+    choices = [(v, p, e) for v, p, e in best if p and v <= bound]
     assert choices, (chosen, excluded)
     _, p, e = min(choices)
-    verify({**chosen, p: e}, excluded, counts)
-    verify(chosen, excluded | {(p, e)}, counts)
+    verify({**chosen, p: e}, excluded, counts, a, bound, primes)
+    verify(chosen, excluded | {(p, e)}, counts, a, bound, primes)
 
 
 if __name__ == "__main__":
