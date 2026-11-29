@@ -44,3 +44,15 @@ For the assigned case x≡8 mod 9, the scaled initial states are the positive mu
 Two starting states x<y have identical residues mod 3 along the first L iterates if and only if 3^L divides y−x. Thus their longest common initial word has length exactly v₃(y−x). For any survivor whose first J+L residues are nonzero, all J+1 length-L binary words starting at positions 0 to J are distinct when 5^J(n+1)≤3^(J+L). Indeed, 3^J(g^J(n)+1)≤5^J(n+1), so the positive differences of the relevant starting states are all below 3^L.
 
 In a direct test of one million positive starts congruent to 2 modulo 3, summing the lengths of completed runs reproduced every original return time. The record 71-step trajectory from 19,684,709,423 used 19 accelerated rounds.
+
+## The assigned residue class
+
+For positive n≡8 modulo 9, the exact first-return search now covers n≤3³⁴=16,677,181,699,666,569. It enumerated all 4,294,967,296 depth-34 survivors in this class. The unique longest orbit starts at 2,650,403,116,541,123 and first reaches an integer at step 91. Its 18 accelerated rounds are recorded in record91.json. The integer reached is 408,835,075,645,920,565,228,516,731,323,372,395. The file class8-depth34.json gives the full tail distribution.
+
+To replay this class, compile segments.cpp as segments alongside sweep.py, then run `python3 sweep.py 17,17,8`. Each completed block is checkpointed.
+
+## Where an infinite compressed orbit would have to live
+
+For every y>1 the map F fixes y exactly when y≡2 mod 3. Whenever y is a positive multiple of 3, S(y)>y. On a surviving two-run transition between positive even multiples of 3, F(y)≡6 mod 30. The second run has positive length on such a transition, so it supplies a factor 5 to F(y)−1.
+
+The transitions inside this progression are injective. Define D(z)=3^w(z/5^w) for w=v₅(z). For positive y divisible by 3 and coprime to 5, the exact inverse is D(D(F(y)−1)+1)=y. First undo the second stripping at F(y)−1, using 5∤S(y)−1. Then undo the first at S(y), using 5∤y. Thus two distinct starting states congruent to 6 modulo 30 can never have the same immediate successor. Fixed.lean, Inverse.lean and Core.lean formalize these claims.
