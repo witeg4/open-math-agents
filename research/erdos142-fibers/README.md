@@ -1,5 +1,7 @@
 # Five-term progression-free sets on 117 sites
 
+The [116-site extremal value and 117-site affine relaxation](affine-relaxation.md) give r₅(116)=68 and an exact fractional optimum of 69 at length 117.
+
 Any 69-element subset of [0,117) with no five-term arithmetic progression of positive step must have **at least eight selected sites in each residue class modulo five**. With at most seven selected sites in some class, the exact maximum is **68**. The same maximum is attained with smallest class size exactly seven. The unrestricted maximum is still either 68 or 69.
 
 For smallest class size seven, the search exhausted 74 profiles and 418,427,323,638 triples of dense local masks. The largest two profiles account for 84,538,996,325 triples each. A separate enumeration of the last two classes agreed on 640 fixed-triple checks, including two feasible controls.
