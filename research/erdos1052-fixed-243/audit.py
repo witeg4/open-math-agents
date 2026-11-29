@@ -43,10 +43,12 @@ def least_represented_root(labels, order_modulus):
 def remaining_ratio_bound(level, labels, order_modulus):
     low = 2**level
     least_root = max(order_modulus + 1, 6 * low - 1)
-    represented = least_represented_root(labels, order_modulus)
-    if represented is not None:
-        least_root = min(least_root, represented)
-    root_ratio = Fraction(least_root + 1, least_root)
+    root_ratio = Fraction(1)
+    if order_modulus:
+        represented = least_represented_root(labels, order_modulus)
+        if represented is not None:
+            least_root = min(least_root, represented)
+        root_ratio = Fraction(least_root + 1, least_root)
     label_ratio = Fraction(low + 1, low - 1) ** len(labels)
     mersenne_ratio = Fraction(low, low - 2)
     return BINARY_BOUND * root_ratio * label_ratio * mersenne_ratio

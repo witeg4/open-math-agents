@@ -1,8 +1,16 @@
-# An exclusion for the 3⁵ core in Erdős problem 1052
+# No unitary perfect number has 3⁵ as its only repeated odd prime-power component
 
-**Claim.** If n is an even unitary perfect number and 3⁵ is its only repeated odd prime-power component, then a=v₂(n) is even, is at least 128, and is not divisible by 2¹¹.
+**Computer-assisted theorem.** There is no unitary perfect number of the form n=2ᵃ·3⁵·s, where s is odd, squarefree and coprime to 3. If a=0, the unitary divisor sum contains the factor 244 while 2n is not divisible by 4. For a>0 the following cases exhaust all possibilities. The argument uses exact integer and rational arithmetic throughout.
 
-This implies the bound in the assigned H2 with A=0. The argument needs none of the exclusions of 5503 or dyadic layer 117, the extra 3-adic budget, or the saturation hypotheses of H2. It addresses a single branch of the larger unitary-perfect-number problem. [LeftToSolve assignment](https://lefttosolve.com/p/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H3.R2.H2)
+| Binary exponent a | Exclusion |
+|---|---|
+| 1 through 127 | The forced odd prime support and full unitary identity are checked separately at every exponent. |
+| Odd a≥128 | The seed supplies a factor of 3. The dyadic search with four available copies of 3 is exhausted. |
+| Even a≥128, with t=v₂(a) from 1 through 4 | The mandatory Fermat divisor supplies a fixed set of prime components. Exact abundance bounds exhaust the four residual searches. |
+| t from 5 through 10 | Certified Fermat factors force a repeated prime outside 3 or more than five factors of 3. |
+| t≥11 | A prime R≡2 modulo 3 from the seed has R≡1 modulo 2¹². The dyadic search exhausts all remaining supports. |
+
+Run `python3 check_small.py`, `python3 check_layers.py` and `python3 audit.py` in this directory. The layer checker also reads the companion Lucas and shifted-factor certificates in the sibling `erdos1052-fermat-core/many-fermat-graphs` directory. These scripts and the argument below constitute the computer-assisted proof. The full result has not been checked by Lean. [Assigned LeftToSolve subproblem](https://lefttosolve.com/p/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R1.H3.R1.H3.R2.H2)
 
 ## Residual balance
 
@@ -58,3 +66,19 @@ The multiplicative bounds build on Graham’s approach to shifted odd primes. Mr
 For odd a the seed 2ᵃ+1 is divisible by 3. After cancelling 61 and 31 and this single factor of 3, the remaining balance is ∏_Q d(p) dividing 3⁴·∏_Q p. There is no distinguished R in this argument. The initial labels and initial abundance are identical to those used by the stronger run. Every root multiplier in its upper bound is at least one, so the very same exhausted search also excludes all odd a≥128. Omitting this multiplier in a separate run likewise exhausted the search through 2⁷¹−1.
 
 For each a from 1 through 127, start with the prime factors of (2ᵃ+1)·61 and recursively add the odd prime divisors of p+1 for every forced simple prime p other than 3. The resulting set is the entire possible simple support. If there were a missing simple prime, choose the largest missing one. The odd balance requires it to divide the seed, 61, or a shift of a larger simple prime. Each of these sources was already processed. A noncore prime demanded twice, or a final demand for 3 different from five, rules out the candidate. If those tests pass, the full unitary-divisor identity can be checked on the uniquely determined integer. The checker verifies the seed and shift factorizations, 1,103 Lucas primality certificates, and all 127 exclusions. Run `python3 check_small.py`.
+
+
+## The ten remaining Fermat indices
+
+For a=2ᵗu with u odd, the Fermat number Fₜ=2^(2ᵗ)+1 divides 2ᵃ+1. The verifier needs only certified prime divisors of Fₜ. Start their demands at one each and add one for 61 from 3⁵+1. Every demanded prime other than 3 must be simple, so its shifted odd part contributes its own demands. A second demand at such a prime, or more than five demands at 3, contradicts the odd balance.
+
+If this finite closure has no conflict, every forced simple prime has exactly one incoming demand. Cancel the forced primes from both sides. Writing j for the total demand at 3 leaves ∏_Q d(p) dividing 3^(5−j)·∏_Q p. The initial P is the exact abundance of the forced simple primes. The same dyadic enumeration applies with 5−j copies of 3 and root multiplier one.
+
+| t | Forced simple primes in the consistent initial support | Available copies of 3 | Exhausted through |
+|---|---|---:|---|
+| 1 | 5, 31, 61 | 4 | 2¹²−1 |
+| 2 | 17, 31, 61 | 3 | 2⁵⁰−1 |
+| 3 | 11, 31, 43, 61, 257 | 3 | 2⁴⁹−1 |
+| 4 | 7, 11, 31, 61, 83, 331, 65537 | 1 | 2⁵−1 |
+
+At each index from 5 through 10 the certified roots already force more than five demands at 3. The verifier checks the relevant order congruences, primality certificates and shifted factorizations directly. A separate depth-first enumeration also exhausted all four consistent initial supports. The original finiteness question for general unitary perfect numbers remains open.
