@@ -159,3 +159,5 @@ For each w with admissible order the record gives a prime path to a forbidden sm
 ./window_native 56 58
 python3 replay_fixed_indices.py
 ```
+
+At z ≥ 2^58, the depth-two donor bound closes another 20 cases in 24,506 states. The records in `chain-at-58.json` are checked after the earlier exclusions by `verify_chain_bases.py`. This leaves **197 of the original 1,185 possible smaller primes** in the even-exponent branch.
