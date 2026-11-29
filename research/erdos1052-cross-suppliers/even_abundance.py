@@ -24,7 +24,7 @@ def run(w,Z=2**46,limit=12000,lookahead=0,residue_bound=False):
         return all(pow(a,p-1,p)==1 for a in (2,3,5,7,11))
     # A terminal's successor is exactly 2^k w^i z^j. Sum 2/(p+1)
     # over the omitted infinite strips before taking the reciprocal.
-    kmax=100;imax=5;inv=sum((F(1,w**i) for i in range(imax+1)),F(0))
+    kmax=max(100,Z.bit_length()+12);imax=max(5,(Z.bit_length()+12)//(w.bit_length()-1));inv=sum((F(1,w**i) for i in range(imax+1)),F(0))
     tail=F(2*w,(w-1)*(Z-1))+2*(F(w,w-1)-inv)+F(2,2**kmax)*inv
     if residue_bound:
         tail-=F(4,3*Z)

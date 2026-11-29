@@ -36,3 +36,5 @@ python3 verify_higher.py 4
 Lean has also checked the general soundness of the five path endings in `lean/Records.lean`. The theorem `TwoCoreRecords.rejects` converts a verified path into a contradiction under the stated number-theoretic hypotheses. The theorem `TwoCorePrimeTable.sound` verifies the Lucas primality table by induction over the candidate prime. The finite records above can already be replayed with Python.
 
 These restrictions leave the upper bound on the exponent of 2 open.
+
+The kernel-checked theorem `TwoCoreOddShort.lower` gives f ≥ 37 for odd f under the five-base and Fermat-seed hypotheses. It verifies every smaller odd prime exponent divisor by a modular prime path. The small-prime part of `PrimeTable.lean` uses the gcd with 317! for inputs from 318 through 100000. A composite in this range has a prime factor at most 316. The table soundness theorem and the odd-exponent bound both passed Lean with the standard three axioms.

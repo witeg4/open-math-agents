@@ -33,9 +33,9 @@ def run(bits):
     return found
 if __name__=='__main__':
     bits=int(sys.argv[1]) if len(sys.argv)>1 else 50
-    assert bits in (50,53)
+    assert bits in (50,53,56)
     actual=run(bits)
     expected=[(21,4485296422913),(23,167772161),(26,76861124116481)]
-    if bits==53:expected.extend([(29,2405286912458753),(38,2917004348489729)])
+    if bits>=53:expected.extend([(29,2405286912458753),(38,2917004348489729)])
     assert actual==expected
     print(f'Complete through 2^{bits} for all permitted Fermat indices.')

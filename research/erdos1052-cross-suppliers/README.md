@@ -110,3 +110,21 @@ The other new pair has index 38 and z = 2917004348489729. The entire index is im
 python3 check_large_window.py 53
 python3 verify_window53.py
 ```
+
+## Remaining bases and valuations
+
+Replaying the residue search with the proved cutoff 2^53 removes 42 further bases in 53,338 states. The full replay now excludes **922 of 1185 bases**, leaving the 263 primes listed in `remaining-at-53.json`. The order restriction 2^(s+1) | w−1 gives **s ≤ 9**. When s ≥ 8, only 7681, 11777, 13313 and 15361 remain. When s = 9, only 13313 and 15361 remain. Here s is the exponent of 2 in the exponent of z in n. The replay verifies both lists directly.
+
+A separate table rules out 42 values of t, the exponent of 2 in the exponent of 2 in n. Each row begins with a known Fermat factor p = k·2^n + 1 and a Proth witness a. Every prime divisor of p divides (a^k)^(2^(n−1))+1 and therefore equals 1 modulo 2^n. Since k < 2^n, the smallest such prime exceeds the square root of p. The witness therefore proves p prime. The Lean theorem `CrossProth.proth` verifies this rule using the smallest prime factor and modular exponentiation. The verifier also checks the defining Fermat congruence. If p is 2 modulo 3 and smaller than z, uniqueness of the binary residue-two supplier rules it out. Otherwise p is an ordinary simple prime and its successor path forces a forbidden or already supplied small divisor. The list contains independently rechecked exclusions, including several inherited from the parent. The input factors come from the [FermatSearch catalogue](https://www.fermatsearch.org/factors/faclist.php).
+
+The native progression sieve found no additional Fermat hits in [2^53,2^56), so **z ≥ 2^56**. Its modular squaring uses Montgomery reduction with 128-bit intermediates; the bound p < 2^60 prevents addition overflow. The interval [2^50,2^53) reproduces both hits of the Python verifier.
+
+```sh
+python3 verify_even_bases.py
+python3 verify_indices.py
+c++ -std=c++17 -O3 window_native.cpp -o window_native
+./window_native 50 53
+./window_native 53 56
+```
+
+The generic Lean theorem `TwoCoreFermatWindow.only` proves that a prime under 2^42 in the specified Fermat window must equal 167772161, assuming the finite progression table `clears` holds on its 349526 indices. The theorem passed the Lean kernel. The full table is a separate calculation.

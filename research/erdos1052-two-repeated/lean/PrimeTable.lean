@@ -1,4 +1,5 @@
 import LucasChecks
+import Mathlib.Data.Nat.Prime.Factorial
 
 namespace TwoCorePrimeTable
 
@@ -8,8 +9,45 @@ structure Entry where
   factors : List (ℕ × ℕ)
 deriving Inhabited
 
+def factorialBound : ℕ := 651882155326212417858147094237849542681860050212687135153517004038579013464728372119714602035004329466671572234845662510945166715997461762829722280970763586242215464697433513556842598937613152329728175025413688250237120666642182317870874022832174244983688993647106238831233625782334877590402070459102730430482577279254078711903789731062343047343050779911483314816506438268353868865512587825898442110487885948281897047501734653470476262470504898746699111962581109334906090985613083911047771291275517834988599582251798203333202665444224285464309335915638963608764271360748497246617600000000000000000000000000000000000000000000000000000000000000000000000000000
+
+theorem factorial_value : factorialBound=Nat.factorial 317 := by decide +kernel
+
+def trial (p : ℕ) : Bool :=
+  if p≤317 then decide p.Prime else decide (p≤100000 ∧ Nat.gcd p factorialBound=1)
+
+theorem trial_sound {p : ℕ} (ok : trial p=true) : p.Prime := by
+  unfold trial at ok
+  split at ok
+  · exact of_decide_eq_true ok
+  · rename_i big
+    obtain ⟨bound,one⟩ := of_decide_eq_true ok
+    by_contra bad
+    let q:=p.minFac
+    have qp : q.Prime := Nat.minFac_prime (by omega)
+    have sq : q^2≤p := Nat.minFac_sq_le_self (by omega) bad
+    have small : q≤317 := by
+      by_contra! h
+      have hh := Nat.pow_le_pow_left (show 318≤q by omega) 2
+      norm_num at hh
+      omega
+    have divides : q∣factorialBound := factorial_value ▸ qp.dvd_factorial.mpr small
+    exact qp.not_dvd_one (one ▸ Nat.dvd_gcd (Nat.minFac_dvd _) divides)
+
+theorem trial_prime {p : ℕ} (hp : p.Prime) (bound : p≤100000) : trial p=true := by
+  unfold trial
+  split
+  · exact decide_eq_true hp
+  · rename_i high
+    apply decide_eq_true
+    refine ⟨bound,?_⟩
+    change p.Coprime factorialBound
+    apply hp.coprime_iff_not_dvd.mpr
+    rw [factorial_value]
+    exact fun div => high (hp.dvd_factorial.mp div)
+
 def marked (cut size : ℕ) (atIndex : ℕ → Entry) (slot : ℕ → ℕ) (p : ℕ) : Bool :=
-  if p≤cut then decide p.Prime else decide (slot p<size ∧ (atIndex (slot p)).p=p)
+  if p≤cut then trial p else decide (slot p<size ∧ (atIndex (slot p)).p=p)
 
 /-- Squaring with structural fuel allows all closed checks to reduce in the kernel. -/
 def modular (p : ℕ) : ℕ → ℕ → ℕ → ℕ
@@ -58,7 +96,7 @@ theorem sound (cut size : ℕ) (atIndex : ℕ → Entry) (slot : ℕ → ℕ)
     intro accepted
     unfold marked at accepted
     split at accepted
-    · exact of_decide_eq_true accepted
+    · exact trial_sound accepted
     · obtain ⟨hi,eqn⟩ := of_decide_eq_true accepted
       let e := atIndex (slot p)
       have same : e.p=p := eqn
