@@ -20,11 +20,12 @@ def first_order(z,w):
         while n%p==0 and pow(z,n//p,w)==1:n//=p
     assert pow(z,n,w)==1 and all(pow(z,n//q,w)!=1 for q in factors(n))
     return n
-def verify():
+def verify(data=None):
     ws=[w for w in range(2626,24990) if w%4==1 and prime(w)]
     assert len(ws)==1185
-    data=json.loads(gzip.decompress((r/'cross-window-orders.json.gz').read_bytes()))
-    for z in (167772161,4485296422913,76861124116481):
+    if data is None:
+        data=json.loads(gzip.decompress((r/'cross-window-orders.json.gz').read_bytes()))
+    for z in map(int,data):
         tally=Counter();rows=data[str(z)]
         for w in ws:
             ordw=first_order(z,w)
@@ -34,8 +35,13 @@ def verify():
             c=rows[str(w)];j=c[-1]
             if c[0]=='abundance':
                 from even_abundance import run
-                assert (z,w,j)==(76861124116481,19777,3296) and z>2**46
-                result=run(w,2**46)
+                assert 2*j==ordw
+                if (z,w,j)==(76861124116481,19777,3296):
+                    assert z>2**46
+                    result=run(w,2**46)
+                else:
+                    assert (z,w,j)==(2405286912458753,18433,9216) and z>2**50
+                    result=run(w,2**50,lookahead=6)
                 assert not (result['cutoff'] or result['visit limit'])
                 tally['abundance']+=1;continue
             kind,q,path=c[:3]

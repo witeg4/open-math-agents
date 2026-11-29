@@ -99,3 +99,14 @@ Since z is 2 modulo 3, an ordinary prime p with p+1 = 2^k z must have k even. Th
 ```sh
 python3 verify_even_bases.py
 ```
+
+## The larger repeated prime is at least 2^53
+
+Extending the Fermat progression sieve to 2^53 introduces just two pairs. The first has index 29 and z = 2405286912458753. Among the 1185 possible primes w, 396 fail the multiplicative order test and 788 yield contradictory prime paths. In the paths at which the first exponent j is 4 modulo 8, the prime 36497409535529 divides z^4+1, and its successor is divisible by 9. At j = 512 the prime 1616066561 divides z^512+1, and its successor is divisible by the forbidden prime 11. Exact abundance rules out the final prime w = 18433 by the preceding test for z ≥ 2^50.
+
+The other new pair has index 38 and z = 2917004348489729. The entire index is impossible. Cullen and Cunningham’s factor q = 3·2^41+1 of F₃₈ is greater than w and is 1 modulo 3, so q is an ordinary simple prime dividing n. Both q+1 and 223+1 are divisible by 7. Their contributions would give a second factor of 7 in 2n, contradicting its simplicity. The replay verifies the primality, Fermat congruence and successor divisibilities directly. [FermatSearch factor catalogue](https://www.fermatsearch.org/factors/faclist.php)
+
+```sh
+python3 check_large_window.py 53
+python3 verify_window53.py
+```
