@@ -69,3 +69,5 @@ python3 check_union.py
 ```
 
 The manifest `repeated-10b.json` records the nine upper-bound formula digests and the six-mark witness. Lean checked the general unique-donor assertion in `RootSource.lean`.
+
+For odd prime powers up to **one trillion**, the sharp maximum in the same relaxation is **seven**. Of the 80,032 donors, the tree bound covers 79,956. The remaining 76 have checked LRAT refutations of an eighth mark. The smallest donor attaining seven is 238039² = 56,662,565,521. Selecting simple primes 857, 2621 and 12613 gives marks 7, 11, 13, 17, 19, 23 and 53. Reproduce the manifest with the same verifier and the additional argument `--limit 1000000000000`, then compare the output with `repeated-trillion.json`.

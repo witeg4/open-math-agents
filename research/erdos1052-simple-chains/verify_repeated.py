@@ -1,4 +1,4 @@
-"""Certify the uniform six-mark bound using a tree estimate and separate SAT checks."""
+"""Certify the uniform mark bound for a finite donor range using a tree estimate and separate SAT checks."""
 import argparse
 from collections import Counter
 from functools import lru_cache
@@ -13,14 +13,17 @@ def main():
     parser.add_argument("cadical",type=Path)
     parser.add_argument("checker",type=Path)
     parser.add_argument("manifest",type=Path)
+    limits={10**10:(6,10052),10**12:(7,80032)}
+    parser.add_argument("--limit",type=int,choices=limits,default=10**10)
     args=parser.parse_args()
     solver,checker=args.cadical.resolve(),args.checker.resolve()
-    limit=10**10; cutoff=6
+    limit=args.limit
+    cutoff,count=limits[limit]
     independent_bases=[b for b in range(3,isqrt(limit)+1,2)
                        if all(b%d for d in range(3,isqrt(b)+1,2))]
-    expected={b**e for b in independent_bases for e in range(2,22) if b**e<=limit}
+    expected={b**e for b in independent_bases for e in range(2,26) if b**e<=limit}
     # For b>=3 this covers every candidate exponent.
-    assert 3**22>limit
+    assert 3**26>limit
     covered=set(); entries=[]; witness=None
     with tempfile.TemporaryDirectory() as temp:
         cnf=Path(temp)/"trial.cnf";proof=Path(temp)/"trial.lrat"
@@ -49,11 +52,11 @@ def main():
                 supplied=Counter()
                 for p in P:supplied.update(rows[p])
                 seeds=Counter(fs)
-                assert b not in P and not P&U and len(U)==6
+                assert b not in P and not P&U and len(U)==cutoff
                 assert all(supplied[q]+seeds[q]==1 for q in P)
                 assert all(supplied[q]==1 for q in U)
                 witness=dict(value=v,base=b,exponent=e,simple=sorted(P),marks=sorted(U))
-    assert covered==expected and len(expected)==10052 and witness
+    assert covered==expected and len(expected)==count and witness
     args.manifest.write_text(json.dumps(dict(tested=len(covered),direct=len(covered)-len(entries),
                                             certificates=entries,witness=witness),indent=1)+"\n")
     print(len(covered),"prime powers;",len(entries),"LRAT certificates; witness",witness)
