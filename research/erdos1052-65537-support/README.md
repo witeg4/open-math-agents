@@ -1,0 +1,34 @@
+# The three repeated odd primes in the 65537² branch
+
+Write W = 65537, a = v₂(n), e = v_W(n), and S for the set of repeated odd prime factors of a unitary-perfect n. This computation concerns the LeftToSolve branch with a = 16 modulo 32, W² dividing n, 8192 not dividing e, and exactly three elements in S. The parent supplies the two abundance inequalities and the simple primes below 2100. Those odd primes are 3, 5, 7, 19, 31, 223 and 607. The respective components of 5, 19, 223 and 607 already supply 3, 5, 7 and 19. Any further prime congruent to 2 modulo 3 that divides n must be repeated, since its simple component would use 3 again.
+
+Put k = v₂(e). The parent’s seed and successor tests leave seven possible k. At k = 4, 8, 11 and 12 the odd half of W^(2^k)+1 is 1 modulo 3 and contains a known prime p that is 2 modulo 3 exactly once. The quotient by p therefore has another prime s that is 2 modulo 3. Every odd prime divisor of this seed is 1 modulo 2^(k+1). Exact modular squaring over that progression up to 94465 excludes every possible s there. Both p and s exceed 94465. With only W, p and s repeated, their lower abundance product is at most (1+5/W)(1+5/94465)², less than the required 5001/5000.
+
+In the remaining rows, write S = {W,r,y}. The parent’s divisor paths force r. Solving both rational product inequalities for y gives the following integer intervals.
+
+| k | r | y | Prime choices for y | Required divisor of vᵣ(n) |
+|---:|---:|---|---:|---:|
+| 7 | 14379237889 | 3310–40421 | 3771 | 16 |
+| 9 | 70657 | 3472–94465 | 8622 | 32 |
+| 10 | 341114881 | 3310–40425 | 3772 | 16 |
+| 10 | 170557441 | 3310–40430 | 3774 | 64 |
+
+These are 19,939 profiles on 8,644 distinct possible third primes. The exponent restrictions come from prime factors of r^(2^h)+1 for small h. In the last row at h=4 the odd half of the seed contains 20129, a residue-two prime, just once. A second residue-two prime would be needed; W does not divide that seed. In the third row at h=0 the successor 170557441 would itself have to be repeated since 11 divides its successor.
+
+## Who supplies W
+
+If W divides a, then X = 2^(16W)+1 divides 2ᵃ+1. The valuation of X at W is exactly two. The odd number X/W² is 2 modulo 3, so it has a residue-two prime divisor s distinct from W. The order of 2 modulo s divides 32W. If the order divides 32, then 2^(16W) agrees with 2^16 modulo s, forcing s to divide W. Consequently W divides the order and hence s−1. Such a prime exceeds 94465 because W+1 is composite. This gives a further repeated prime outside S. Thus W does not divide a, and lifting the exponent gives v_W(2ᵃ+1)=1.
+
+For each of the 8,644 possible y, the order of y modulo W exceeds four and y^65536 differs from 1 modulo W². If W divided the y-component, let j be half this order. Then j is even, the exponent of y is an odd multiple of j, and W occurs just once in yʲ+1. Its odd half is 1 modulo 3, so another residue-two prime would divide the seed. That prime could not equal y or the residue-one r, and 5 has already been supplied by 19.
+
+For r the half-orders modulo W are 2^12, 2^15, 2^13 and 2^15 in table order. In each case W occurs once in the seed. A second residue-two divisor would have to be y. The replay excludes every eligible residue-two integer up to 94465 on the required order progression. W itself also cannot supply W. The simple odd primes therefore supply exactly e−1 copies of W, counted with multiplicity in their components p+1. The three possible k give lower bounds of 127, 511 and 1023 respectively.
+
+## The binary exponent
+
+Write u = a/16, an odd integer at least 3. For every odd prime l dividing u, X = 2^(16l)+1 divides 2ᵃ+1. The replay checks **216 forbidden prime divisors of u**, including every odd prime below 193. Consequently **a ≥ 3088**.
+
+For 143 multipliers, the certificate gives a divisor d of N = X/W. W does not divide N. Both d and N/d are 2 modulo 3 and they are coprime. Each has a residue-two prime factor, and these factors differ. Neither is W. Both divide the binary component, where 5 cannot occur. The support has room for only one such prime, y. This test needs only exact modular arithmetic and gcd.
+
+For the other 73 multipliers the certificate gives a path. Its first prime divides X. Each intermediate prime exceeds 94465 and differs from every named r, so it must be simple. Its successor therefore divides 2n. The last prime is either absent below 2100 or has already been supplied by a different component. The replay proves primality by trial division or by a complete Lucas certificate. Some candidate divisors came from FactorDB and the rest from sieving the order progression. The replay checks them independently.
+
+Run `python3 replay.py` from this directory. The uniform upper bound on a remains open.

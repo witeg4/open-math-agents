@@ -173,3 +173,5 @@ For each fixed Fermat index, the replay checks the assigned residue-two factor z
 ```sh
 python3 replay_fixed_indices.py paired-index-full.json.gz
 ```
+
+The Lean kernel verified `CrossOrderLift.lift_at_cross_divisor` in `lean/CrossOrderLift.lean`. The theorem derives the square divisor from the two-prime support, the occupied factors 3 and 5, and divisibility of the even-exponent seed into the unitary product.
