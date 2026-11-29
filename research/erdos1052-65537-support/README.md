@@ -48,7 +48,7 @@ python3 verify_third.py
 python3 odd_abundance.py
 ```
 
-For each of the four surviving odd y, the exponent of y has no odd prime divisor below 37. If l divided that exponent, yˡ+1 would divide the y-component. Forty short certificates give either an odd residue-two divisor or a simple-prime path to a forbidden or occupied prime. Run `python3 verify_odd_multipliers.py` to check them.
+For each of the four surviving odd y, the exponent of y has no odd prime divisor below 53. If l divided that exponent, yˡ+1 would divide the y-component. The 56 certificates covering all prime multipliers below 53 give either an odd residue-two divisor or a simple-prime path to a forbidden or occupied prime. Run `python3 verify_odd_multipliers.py` to check them. The same file verifies 55 additional exclusions through 127, with recursive Lucas certificates for the larger primes on the paths.
 
 ## A restriction for larger supports
 
