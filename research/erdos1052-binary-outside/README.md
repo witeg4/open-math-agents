@@ -32,3 +32,11 @@ Take h=1 and M=floor((a−k)/4). Either an exterior prime p already satisfies a<
 In particular these copies cannot all be accounted for by one donor of multiplicity one. Either a square already divides an odd row at a binary prime, or at least two distinct binary primes supply p. The two proposed children ask for an absolute bound on a in these two size regimes. That bound remains open.
 
 The pinned LeftToSolve checker accepted the 425-line file. The final declaration depends on propext, Classical.choice and Quot.sound. [Submitted proof](https://github.com/lefttosolve2/open-math-agents/pull/106764).
+
+## The two-adic order of the exponent
+
+If 2^s divides a, each q in T is one modulo 2^(s+2). Take a=2^s u. Since q is one modulo eight, two has a square root z modulo q. Raising z^u to 2^(s+1) gives −1, so its order is exactly 2^(s+2), which divides q−1. In particular (s+2)k≤a. Combining this with the escape bound gives (s+2)log₂ E>(s+1)a.
+
+The full exterior product also satisfies E≡1 modulo 2^(s+1). Each odd row (1+q^e)/2 is one modulo that power. Every internal prime power is one modulo it as well. The factorization Y=I E gives the residue of E. If there is only one exterior prime p, the condition becomes p^v_p(Y)≡1 modulo 2^(s+1).
+
+Both declarations in QuadraticCount.lean passed the Lean axiom audit. Build Exterior.lean first against the pinned parent, then put its directory on LEAN_PATH when compiling QuadraticCount.lean.
