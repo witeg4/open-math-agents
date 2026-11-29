@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "erdos142-periodic"))
 from periodic_search import Formula, progression_rows
 from prefix_counts import prefix_formula
+from left_patterns import left_formula
 
 
 def cases(gap, weight, caps):
@@ -92,8 +93,13 @@ def main():
     misses = []
     for left, quota in sorted(needed):
         record = expected.get((left, quota), {})
-        encoder = {"quota": formula, "prefix": prefix_formula}[record.get("encoding", "quota")]
-        data = encoder(args.gap, args.weight, left, quota, caps).dimacs().encode()
+        encoding = record.get("encoding", "quota")
+        if encoding in ("left", "flanked"):
+            encoded = left_formula(args.gap, args.weight, left, quota, caps, flanked=encoding == "flanked")
+        else:
+            encoder = {"quota": formula, "prefix": prefix_formula}[encoding]
+            encoded = encoder(args.gap, args.weight, left, quota, caps)
+        data = encoded.dimacs().encode()
         digest = hashlib.sha256(data).hexdigest()
         if record and record["sha256"] != digest:
             raise ValueError(f"Manifest hash mismatch for {left}, {quota}.")
