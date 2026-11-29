@@ -82,4 +82,6 @@ python3 check_large_window.py
 python3 verify_cross_orders.py
 ```
 
+The checked Lean lemmas `CrossSeed.two_bases` and `CrossSeed.exclude_small_root` prove the two-base classification and the forbidden-911 path. The two large intermediate primes have their own Lucas witnesses in `lean/CrossSeedPrimes.lean`. The imports for the successor classification and primality table are in the [two-prime formalization](../erdos1052-two-repeated/lean).
+
 The Lean module `lean/CrossMass.lean` verifies the multiplicative weight bound and the finite product estimate for omitted positive terms. Its supporting modules are in the [fixed-243 formalization](../erdos1052-fixed-243/lean).
