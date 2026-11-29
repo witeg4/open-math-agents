@@ -32,3 +32,18 @@ For 143 multipliers, the certificate gives a divisor d of N = X/W. W does not di
 For the other 73 multipliers the certificate gives a path. Its first prime divides X. Each intermediate prime exceeds 94465 and differs from every named r, so it must be simple. Its successor therefore divides 2n. The last prime is either absent below 2100 or has already been supplied by a different component. The replay proves primality by trial division or by a complete Lucas certificate. Some candidate divisors came from FactorDB and the rest from sieving the order progression. The replay checks them independently.
 
 Run `python3 replay.py` from this directory. The uniform upper bound on a remains open.
+
+## The exponent of y
+
+An even exponent of y is divisible by **16**. For h = 1, 2 and 3, the seed y^(2^h)+1 would divide the y-component if the exponent had valuation h at 2. Every one of the 19,939 profiles has an obstruction at each h. Often an odd residue-two divisor of the seed suffices. W is already excluded from this row, 5 is occupied, r is residue-one, and y cannot divide its own seed. The remaining certificates start with a prime divisor of the seed, follow simple successors, and end at an absent, saturated, or impossible residue-two prime. The replay checks every edge and re-proves primality by trial division or Lucas certificates. For h = 1 the complete divisor trees are small enough for direct trial division.
+
+If y has odd exponent, its seed y+1 leaves only 3967, 7933, 8191, 16381, 19423 and 37633, together with 63463 and 63487 when r=70657. Exact abundance bounds eliminate 3967 and 37633 in every row, and both extra possibilities in the 70657 row. This leaves **7933, 8191, 16381 and 19423** as the only candidates for an odd exponent of y.
+
+The abundance replay uses the simple-prime weight C(p)=(p+1)/(p−1), as in the two-repeated-prime calculation. The seed y+1 consumes its simple prime divisors. Their successors are processed recursively. Removing all these components leaves the unspent simple factors among 31, 223 and 607. A terminal prime p then has p+1 equal to a power of two times a product of powers of W, r and y. For p+1 up to 2^72 the code enumerates every possibility. The omitted sum of 2/(p+1) is bounded by the full geometric sum over those four exponents minus the enumerated terms. Its reciprocal product bound follows from ∏(1−u) ≥ 1−∑u for nonnegative u of sum less than one.
+
+For a nonterminal prime, assign its contribution to the smallest available ordinary prime q dividing p+1. A chain from q to its larger simple donors contributes at most C(p), using (1+1/p)C(2p−1)=C(p). The code tests the first sixteen candidates p=2iq−1 and looks ahead through four dyadic intervals. Beyond these intervals any unprocessed ordinary divisor of p+1 is at least the current cutoff. The ten contradictions close in 79 search states with exact rational arithmetic.
+
+```sh
+python3 verify_third.py
+python3 odd_abundance.py
+```
