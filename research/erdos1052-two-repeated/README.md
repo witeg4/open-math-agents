@@ -2,7 +2,7 @@
 
 Consider the Erdős #1052 step in which the repeated odd primes are w and z, with 2,100 ≤ w ≤ 24,989, z ≥ 54,525,953, and z ≡ 2 mod 3. The ordinary odd prime divisors below 2,100 are exactly 3, 5, 7, 19, 31, 223 and 607. The step also requires z to divide the Fermat number at index t ≥ 20. Write f for the exponent of w in n.
 
-* If f is odd, **w is one of 3,967, 7,933, 8,191, 16,381 and 19,423**.
+* If f is odd, **w is one of 3,967, 7,933, 8,191, 16,381 and 19,423**. Every prime divisor of f is at least 37.
 * If f is even, **16 divides f**. The certificates cover every one of the 2,445 primes in the entire w interval at each of the three excluded valuations. They use neither the upper abundance window nor an assumption that w occurs to a specified exact exponent.
 
 ## The odd case
@@ -12,6 +12,8 @@ The simple prime donors 5, 19, 223 and 607 already supply 3, 5, 7 and 19 respect
 Induct on a prime x in the interval from 2,100 through w such that x+1 divides its own unitary-divisor term. This holds for every simple prime in that interval and for w when f is odd. Every odd prime factor of x+1 is strictly smaller than x. It divides n, differs from w and z, and therefore occurs only once in 2n. A factor below 2,100 has to be 31, 223 or 607 by the four saturated primes above. Every larger factor is simple and by induction is in the displayed five-element list. Hence x+1 divides the fixed integer 2^15 times the product of 31, 223, 607 and those five primes. Trial division throughout the interval gives exactly the five displayed x. The same induction classifies all ordinary primes below w in the interval, including when f is even.
 
 The Lean theorem `TwoCoreBand.odd_band` verifies this classification. Its axiom audit returns `propext`, `Classical.choice` and `Quot.sound`. Compile the three files in the `lean` directory in the order `Band`, `Ledger`, `Forcing`, with `OMAReductions.R_Erdos1052_erdos_1052_R1` available.
+
+For each of these five bases and each odd prime j below 37, `odd-short.json` records an obstruction starting at w^j+1. When j divides the odd exponent f, the quotient f/j is odd, so this seed divides w^f+1. For example, 326011177801 divides 8191^11+1. Its successor is divisible by 17, which is excluded by the small-prime hypotheses. Fifty certificates cover all five bases and all ten odd primes through 31.
 
 ## The even case
 
@@ -25,6 +27,7 @@ The scripts use the Python standard library and read manifests relative to their
 
 ```sh
 python3 verify_band.py
+python3 verify_odd_short.py
 python3 verify_even.py
 python3 verify_higher.py 3
 ```
