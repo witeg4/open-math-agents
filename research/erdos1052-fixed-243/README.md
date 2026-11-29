@@ -110,3 +110,22 @@ Run `python3 check_even.py` in this directory. Exact integer comparisons exhaust
 Lean checked the full theorem in the assigned remaining branch on 29 November 2026. Its axiom report contains only `propext`, `Classical.choice` and `Quot.sound`. The submitted file proves this implication under the hypotheses of its parent reduction. The broader theorem described above also uses the separate small-exponent and layer calculations.
 
 To reproduce the local check, give `verify_modules.py` the submission file from commit `856231a6bb70bd4d8420e5d34b1211724213386c` and the pinned formal-conjectures checkout with its original LeftToSolve parent reduction built. The script extracts the original search definitions, splitting lemmas and numerical certificate into three modules, preserving the text of each declaration. The fourth module imports them and proves the original target. Separating compilation let the 55,070-state calculation complete within local resource limits. The upstream checker runs the single-file submission. [Fixed-243 proof submission](https://github.com/lefttosolve2/open-math-agents/pull/62545)
+
+## Independent proof of the assigned implication
+
+A second Lean proof follows the finite search in @cole-dexter's sibling H4 proof, adapted to the H2 support and valuation budget. It starts from simple primes 23, 31, 61 and 367, excludes 3 and 5503, and splits the search into 210 kernel-checked certificates covering 141,325 nodes. The rejoined theorem is `OMA.solution` for the same H2 statement as the submitted proof. The local axiom audit reported `propext`, `Classical.choice` and `Quot.sound`. The two proofs use different searches.
+
+To replay the alternative from the pinned formal-conjectures checkout, build the parent reduction imported in `alternative/SiblingBase.lean`. Set `proofdir` to the absolute path of the `alternative` directory, then run:
+
+```sh
+scratch=$(mktemp -d)
+cp "$proofdir"/*.lean "$scratch/"
+lake env bash -c '
+  export LEAN_PATH="$1:$LEAN_PATH"
+  for name in SiblingBase SiblingStep SiblingChunks SiblingRejoined; do
+    lean -j1 -R "$1" -o "$1/$name.olean" "$1/$name.lean" || exit 1
+  done
+' _ "$scratch"
+```
+
+The 210 certificates took about 75 minutes to compile on the test machine.
