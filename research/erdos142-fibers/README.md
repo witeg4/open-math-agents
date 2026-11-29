@@ -2,7 +2,9 @@
 
 The [116-site extremal value and 117-site affine relaxation](affine-relaxation.md) give r₅(116)=68 and an exact fractional optimum of 69 at length 117.
 
-Any 69-element subset of [0,117) with no five-term arithmetic progression of positive step must have **at least eight selected sites in each residue class modulo five**. With at most seven selected sites in some class, the exact maximum is **68**. The same maximum is attained with smallest class size exactly seven. The unrestricted maximum is still either 68 or 69.
+Any 69-element subset of [0,117) with no five-term arithmetic progression of positive step must have **at least nine selected sites in each residue class modulo five**. With at most eight selected sites in some class, the exact maximum is **68**. The same maximum is attained with smallest class size exactly seven. The unrestricted maximum is still either 68 or 69.
+
+For smallest class size eight, the solver exhausted all 119 profiles up to reflection and accounted for 2,893,421,249,073 triples of dense local masks. Each of the two largest profiles represents 297,630,012,365 triples. A separate enumeration of the last two classes agreed on all 120 fixed-triple tests, including two feasible cases. The coverage manifest records the three-dense-class search domain for each profile.
 
 For smallest class size seven, the search exhausted 74 profiles and 418,427,323,638 triples of dense local masks. The largest two profiles account for 84,538,996,325 triples each. A separate enumeration of the last two classes agreed on 640 fixed-triple checks, including two feasible controls.
 
@@ -45,3 +47,5 @@ c++ -O3 -std=c++17 audit_groups.cpp -o /tmp/ap117-six/audit_groups
 ```
 
 The search generates all required masks from scratch and verifies the reported class sizes, first-mask bounds and expected number of dense triples for every profile. Its per-case logs support resumption. The aggregate `coverage-six.csv` gives the completed search counts. For minimum seven run `python3 search.py 7 /tmp/ap117-seven`, compile the audit into that directory and run `./audit --seven` there. The completed manifest is `coverage-seven.csv`. Passing 3, 4 or 5 instead of 6 reproduces the smaller minima. Minima 0–2 are impossible because the four largest class capacities sum to 66.
+
+For minimum eight run `python3 search.py 8 /tmp/ap117-eight`, compile `audit.cpp` into that directory, and run `./audit --eight` there. Compare the generated `min-8/coverage.csv` with `coverage-eight.csv`.

@@ -9,7 +9,8 @@
 
 int main(int argc, char **argv) {
   const bool seven = argc == 2 && std::string(argv[1]) == "--seven";
-  if (argc != 1 && !seven) return 2;
+  const bool eight = argc == 2 && std::string(argv[1]) == "--eight";
+  if (argc != 1 && !seven && !eight) return 2;
   std::mt19937 random(142117);
   unsigned yes = 0, no = 0;
   std::string witness =
@@ -17,15 +18,20 @@ int main(int argc, char **argv) {
       "001001011110011100011011100110101111000110111";
   if (seven) witness =
       "111101111011110111100000011110111101111011110000000000000000101111011110001110110111010000010111011011100011110110111";
-  const int positiveClass = seven ? 4 : 3;
-  const int positiveWeight = seven ? 7 : 2;
+  if (eight) witness =
+      "111101111011110111100000000111101101111000111100001101000000001111011110"
+      "000111101111000000010110110010101111011110111";
+  const int positiveClass = (seven || eight) ? 4 : 3;
+  const int positiveWeight = eight ? 8 : seven ? 7 : 2;
   for (int sparse = 0; sparse < 5; ++sparse) {
     std::array<int, 5> weights = {17, 17, 16, 16, 16};
     if (seven) weights = {16, 15, 15, 15, 15};
-    weights[sparse] = seven ? 7 : 6;
+    if (eight) weights = {17, 15, 16, 15, 16};
+    if (eight && sparse == positiveClass) weights = {16, 13, 16, 14, 15};
+    weights[sparse] = eight ? 8 : seven ? 7 : 6;
     Solver solver(weights);
     std::vector<Domain> originals = solver.dense;
-    for (int trial = 0; trial < 32; ++trial) {
+    for (int trial = 0; trial < (eight ? 8 : 32); ++trial) {
       for (int i = 0; i < 3; ++i) {
         const auto &part = originals[i];
         Bits mask = part.masks[random() % part.masks.size()];
@@ -39,7 +45,7 @@ int main(int argc, char **argv) {
         }
         solver.dense[i].masks = {mask};
       }
-      for (int k = (seven ? 6 : 2); k <= (seven ? 9 : 7); ++k) {
+      for (int k = (eight ? 7 : seven ? 6 : 2); k <= (eight ? 9 : seven ? 9 : 7); ++k) {
         solver.sparse.weight = k;
         bool found = solver.run(0, 1);
         std::array<Bits, 3> triple{solver.dense[0].masks[0], solver.dense[1].masks[0],
