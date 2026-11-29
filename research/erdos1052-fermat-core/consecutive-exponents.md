@@ -18,6 +18,8 @@ is odd and greater than one. It is congruent to s modulo x+1, so it is coprime t
 
 The Chinese remainder theorem gives an entire progression of h≡1 (mod 2d) divisible by s q^(e−1). These h are odd. Since q divides xˢ+1, raising xˢ to the odd power q^(e−1) raises the guaranteed divisibility to qᵉ. Explicitly, if y=−1+qⁱz with i≥1, the binomial expansion gives y^q≡−1 (mod q^(i+1)). Raising to the remaining odd factor preserves the divisibility. Taking positive h gives the required subprogression. Refine in succession for each of the kL assigned primes. This proves the strengthening using only elementary arithmetic.
 
+For even bases, the Lean file `FermatFreshRoots.lean` verifies the existence of the prime q beyond the auxiliary prime s and the prime-power lifting step.
+
 **A certificate forcing cubes.** In the accompanying second example, 32 consecutive exponents each force ten specified prime cubes. All 320 primes are distinct and exceed 1,000. The largest is 151,169. Run `python3 fermat_direct_block.py` to verify primality and the two modular identities directly modulo each cube, or add `--build` to regenerate the certificate. The exact period has 12,586 bits.
 
 ### A version with prescribed divisors of the shifted primes
