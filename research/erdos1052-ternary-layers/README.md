@@ -24,6 +24,8 @@ The larger run tested first-hit indices up to one million and ordinary primes up
 
 Separate dyadic searches certify exclusions of all exponents with certain fixed two-adic valuations. For a candidate q dividing 3^(2^k)+1, each prime factor has order 2^(k+1). Any odd candidate greater than 3 and smaller than (2^(k+1)+1)^2 is therefore prime. This verifies very large roots without factoring q−1. The early and wide searches use separate Lucas certificates where needed. In particular **each valuation from 3 through 11** is excluded. The high-valuation certificates reach 435.
 
+Combining the million-exponent manifest with all 32 verified dyadic valuation classes excludes **735,454 of the first million exponents**. The combined infinite union has lower natural density **at least 71.4256%**. In each entirely excluded valuation class the conditional density is one. In all other classes the CRT calculation above supplies the lower bound.
+
 ## Reproduction
 
 The Python checks use the standard library. Run from this directory.
@@ -36,6 +38,7 @@ python3 audit_density.py sieve-100k.json
 python3 verify_heights.py dyadic.json dyadic500.json
 python3 verify_early.py small-dyadic.json
 python3 verify_early.py wide.json
+python3 combined.py
 ```
 
 To regenerate the main manifest, run `python3 seed_sieve.py replay.json` and compare it to `sieve-100k.json`. The exponent scan includes a certificate at index 128 for valuation seven. The prime test for the early and wide manifests verifies the full factorization of p−1 and an element of order p−1. An absent obstruction in any manifest records the extent of that search.
