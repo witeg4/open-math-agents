@@ -127,7 +127,7 @@ c++ -std=c++17 -O3 window_native.cpp -o window_native
 ./window_native 53 56
 ```
 
-The generic Lean theorem `TwoCoreFermatWindow.only` proves that a prime under 2^42 in the specified Fermat window must equal 167772161, assuming the finite progression table `clears` holds on its 349526 indices. The theorem passed the Lean kernel. The full table is a separate calculation.
+The Lean theorem `TwoCoreFermatWindow.only` proves that a prime under 2^42 in the specified Fermat window must equal 167772161 once the progression table is verified. The kernel checked all 349,526 indices in `lean/WindowChecks.lean`. Its theorem `WindowChecks.certified` took 29 minutes and depends only on propositional extensionality.
 
 ## Recursive donor bounds at 2^56
 
@@ -140,3 +140,9 @@ To bound one more step, enumerate p = 2iq−1 for 1 ≤ i ≤ N. Retain every ca
 ```sh
 python3 verify_chain_bases.py
 ```
+
+## Kernel checks for the two odd bases
+
+The four conclusions in `lean/OddCrossFinite.lean` check the terminal budgets and the recursive searches for 7933 and 16381. The checker rounds each rational upper budget upward to a multiple of 2^(−128) and verifies the rounded values by integer cross multiplication. An ordinary candidate can be discarded as composite only if its proposed factor divides it exactly and lies strictly between 1 and the candidate. The same rule applies to the precomputed terminal lists. Missing factor hints leave the candidate in the search.
+
+Compared with the earlier exact rational replay, rounding adds one visited state for 16381. The new searches close at 416 and 1,018 states respectively. The Lean file checks both computations. The argument that relates the search states to an arbitrary unitary perfect number uses the abundance and donor inequalities above.
