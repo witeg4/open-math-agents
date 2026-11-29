@@ -175,3 +175,8 @@ python3 replay_fixed_indices.py paired-index-full.json.gz
 ```
 
 The Lean kernel verified `CrossOrderLift.lift_at_cross_divisor` in `lean/CrossOrderLift.lean`. The theorem derives the square divisor from the two-prime support, the occupied factors 3 and 5, and divisibility of the even-exponent seed into the unitary product.
+
+
+The complete congruence search in [2⁵⁸,2⁶⁰) found no permissible Fermat divisor z. The two-repeated-prime branch with an even exponent therefore has z ≥ 2⁶⁰. Reusing the exact depth-two donor bound at this threshold excludes another 18 smaller primes in 14,202 search states. This leaves **179 of the original 1,185 possibilities for w**. Run `./window_native 58 60` for the interval and `python3 verify_chain_bases.py` for the abundance certificates.
+
+Lean checked the 42 Fermat-index exclusions in `lean/IndexChecks.lean`. The common hypotheses are the two-repeated-prime model, z ≥ 2⁵⁰, z ≡ 2 modulo 3 and w ≡ 1 modulo 4. In each row, assuming that the corresponding Fermat number divides 2n yields a contradiction. `lean/IndexAxioms.lean` audits all 42 theorems. They use only propositional extensionality, classical choice and quotient soundness. The imported `PrimeTable`, `Ledger` and `LucasChecks` modules are in the neighboring two-repeated-prime archive.

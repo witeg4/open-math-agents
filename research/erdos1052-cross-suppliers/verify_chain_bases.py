@@ -26,5 +26,14 @@ def main():
     assert len(before) == 197 and sum(states for _, states in next_rows) == 24506
     print('Excluded 20 more bases in 24506 states at 2^58; 197 remain.')
 
+    latest = json.loads((folder/'chain-at-60.json').read_text())
+    for w, states in latest:
+        assert w in before
+        result = run(w, 2**60, states, 7, True, 2, 24)
+        assert result['visited'] == states and not result['cutoff'] and not result['visit limit']
+        before.remove(w)
+    assert len(before) == 179 and sum(states for _, states in latest) == 14202
+    print('Excluded 18 more bases in 14202 states at 2^60; 179 remain.')
+
 if __name__ == '__main__':
     main()
