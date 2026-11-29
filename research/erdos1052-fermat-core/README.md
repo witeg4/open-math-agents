@@ -42,6 +42,24 @@ The factor 646730219521 has the prime half-successor 323365109761, whose half-su
 
 Independent enumeration at t=19 gives exactly three possible three-prime supports. All contain 70525124609 and 37590055514133754286524446080499713, together with one of the three primes on the middle chain. If either of the two mandatory roots is absent, at least five odd primes must be repeated. These are lower bounds even when c contains primes outside the finite graph.
 
+## Lower bounds for the size of the core
+
+Each selected core prime r must occur to exponent at least max(2,d), where d is its demand from the displayed roots and shifts. Multiplying these necessary prime powers and minimizing over possible decisions yields the following bounds.
+
+| t | Lower bound for the odd powerful core c |
+|---:|---:|
+| 11 | 55930167138979007283790509162890625 |
+| 12 | 3075886510535630696731780078125 |
+| 13 | 2045069554246384597134258127386261670818645941015625 |
+| 15 | 4312660647911357884186528566729515859375 |
+| 19 | 834647135434293233299497181327880859375 |
+| 25 | 2848039532964458768091489376168125 |
+| 52 | 10274064539707833679390796395908293535330997265625 |
+
+Process the vertices from largest to smallest. All incoming demands for a vertex have then been determined. For positive demand d, placing r in the core multiplies the bound by r^max(2,d). Leaving r outside the core is possible only for d=1, and then its shift contributes its full odd factorization to the demand on smaller vertices. An undemanded vertex can be omitted in minimizing the product, since selecting it only increases the product. Pruning a partial product at the claimed bound is valid because all later factors are at least one. An attaining support in the archive checks sharpness within this finite graph model.
+
+Run `python3 verify_fermat_weights.py` after checking the source graphs with `python3 verify_many_cuts.py`. The independent top-down verifier checked 51,649,974 states for 56 indices. The Lean file `FermatLucasTree.lean` also certifies primality of the 35-digit root at index 19 using Lucas certificates.
+
 ## Reproduction and attribution
 
 Run `python3 verify_many_cuts.py` for all 56 indices. The script checks Lucas certificates recursively, verifies the modular Fermat remainders and every descendant factorization, and examines 937,201 candidate masks. Run `python3 verify_fermat_19.py` for all eight restrictions on which known roots can occur in c. That independent run verifies 99 prime certificates, 41 odd graph vertices, and 862,190 masks.
