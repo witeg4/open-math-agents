@@ -29,4 +29,6 @@ python3 verify_even.py
 python3 verify_higher.py 3
 ```
 
+Lean has also checked the general soundness of the five path endings in `lean/Records.lean`. The theorem `TwoCoreRecords.rejects` converts a verified path into a contradiction under the stated number-theoretic hypotheses. The theorem `TwoCorePrimeTable.sound` verifies the Lucas primality table by induction over the candidate prime. The finite records above can already be replayed with Python.
+
 These restrictions leave the upper bound on the exponent of 2 open.
