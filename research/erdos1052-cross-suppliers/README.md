@@ -161,3 +161,15 @@ python3 replay_fixed_indices.py
 ```
 
 At z ≥ 2^58, the depth-two donor bound closes another 20 cases in 24,506 states. The records in `chain-at-58.json` are checked after the earlier exclusions by `verify_chain_bases.py`. This leaves **197 of the original 1,185 possible smaller primes** in the even-exponent branch.
+
+## A square divisor at the multiplicative order
+
+Let j be half the multiplicative order of z modulo w. Since w divides zᵍ+1 and g is even, j is even and g/j is odd. The integer zʲ+1 therefore divides zᵍ+1. Suppose w is 2 modulo 3. Then **w² divides zʲ+1**.
+
+Indeed, N = (zʲ+1)/2 is odd and 1 modulo 3. The odd prime w divides N. If w occurred just once, N/w would be 2 modulo 3. It would have a distinct prime factor q that is 2 modulo 3. The factor q divides n by the unitary identity. It differs from z because it divides zʲ+1, and it differs from 5 because 19+1 already supplies 5. If q were simple, its component q+1 would supply a second 3 in addition to 5+1. Thus q would be a third repeated odd prime, contradicting this branch.
+
+For each fixed Fermat index, the replay checks the assigned residue-two factor z, its primality, the order modulo every candidate w, and the corresponding obstruction. At **38 indices**, all 217 bases in the preceding stage are excluded. The 24 additions to the previous list of 14 are 55, 58, 73, 83, 93, 117, 144, 160, 184, 215, 228, 250, 255, 259, 338, 353, 398, 480, 547, 600, 635, 637, 1082 and 1160. Each index uses the same two-repeated-prime and cross-divisor hypotheses as above. Where an abundance certificate uses 512 as a lower bound on the binary exponent, the branch already gives at least 2²⁰.
+
+```sh
+python3 replay_fixed_indices.py paired-index-full.json.gz
+```

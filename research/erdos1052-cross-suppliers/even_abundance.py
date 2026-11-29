@@ -13,11 +13,12 @@ assert TARGET==F(4196191,4194304)
 def ceiling(x):return F(x+1,x-1)
 class OpenBranch(Exception):
     pass
-def run(w,Z=2**46,limit=12000,lookahead=0,residue_bound=False,chain_depth=None,fanout=24):
+def run(w,Z=2**46,limit=12000,lookahead=0,residue_bound=False,chain_depth=None,fanout=24,binary_floor=128):
     extra=0
     initial=(31,223,607)
     min_f=32
-    base=F(2**128+1,2**128)*F(w**min_f+1,w**min_f)*F(Z*Z+1,Z*Z)
+    assert 2 <= binary_floor <= 2**20
+    base=F(2**binary_floor+1,2**binary_floor)*F(w**min_f+1,w**min_f)*F(Z*Z+1,Z*Z)
     @lru_cache(None)
     def possible(p):
         if p<2100 or p in (extra,w) or any((p+1)%q==0 for q in (3,5,7,19)):return False

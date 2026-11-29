@@ -4,8 +4,8 @@ from functools import lru_cache
 from math import prod,isqrt
 import gzip,json
 r=Path(__file__).resolve().parent
-def main():
-    data=json.loads(gzip.decompress((r/'fixed-index-full.json.gz').read_bytes()))
+def main(filename="fixed-index-full.json.gz"):
+    data=json.loads(gzip.decompress((r/filename).read_bytes()))
     ws=set(json.loads((r/'remaining-at-53.json').read_text()))
     for group in json.loads((r/'chain-at-56.json').read_text()).values():
         for w,_ in group:ws.remove(w)
@@ -23,10 +23,10 @@ def main():
         tag,a,f=rec
         return tag=='lucas' and p>2 and prod(q**e for q,e in f)==p-1 and pow(a,p-1,p)==1 and all(q<p and e>=1 and prime(q) and pow(a,(p-1)//q,p)!=1 for q,e in f)
     @lru_cache(None)
-    def abundance(w,h,states):
+    def abundance(w,h,states,chain):
         from even_abundance import run
-        answer=run(w,2**h,states,6,True)
-        assert answer['visited']==states and not answer['cutoff'] and not answer['visit limit']
+        answer=run(w,2**h,states,7,True,2,24) if chain else run(w,2**h,states,6,True,binary_floor=512 if h==138 else 128)
+        assert answer['visited']==states and not answer['cutoff'] and not answer['visit limit'], (w,h,states,chain,answer)
     for text,(z,rows) in sorted(data['indices'].items(),key=lambda x:int(x[0])):
         t=int(text)
         assert prime(z) and z>24989 and z%3==2 and pow(2,1<<t,z)==z-1
@@ -46,13 +46,18 @@ def main():
             assert all(order%p!=0 or pow(z,order//p,w)!=1 for p in factors)
             assert pow(z,order,w)==1
             kind=row[0]
-            if kind=='abundance':
+            if kind in ('abundance','chain'):
                 _,h,states=row
                 assert z>=2**h and h>=56
-                abundance(w,h,states)
+                abundance(w,h,states,kind=='chain')
                 continue
             if kind=='order':
                 assert order%4!=0
+                continue
+            if kind=='paired':
+                _,j=row
+                assert order==2*j and j%2==0 and w%3==2 and pow(z,j,w)==w-1
+                assert pow(z,j,w*w)!=w*w-1
                 continue
             _,j,q,path,*rest=row
             assert 2*j==order and j%2==0 and prime(q) and q not in (2,w,z)
@@ -75,4 +80,6 @@ def main():
                 else:u=follow(other)
                 assert v!=u
         print(f'Index {t} excluded for all {len(ws)} bases.')
-if __name__=='__main__':main()
+if __name__=='__main__':
+    import sys
+    main(*sys.argv[1:])
