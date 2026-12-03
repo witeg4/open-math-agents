@@ -10,7 +10,7 @@ This step is equivalent to excluding prime N congruent to 1 or 7 modulo 8 at eac
 
 ## Finite certificates
 
-All 1,000 consecutive eligible indices from 21,027 through 25,023 satisfy the assigned implication. We found explicit proper divisors for 963 floors. For 17 more, the exact base-two half-power is different from both 1 and N−1, proving compositeness by Euler’s criterion. The remaining 20 floors are 3 or 5 modulo 8, enough for this assignment; their primality is undetermined by these certificates. All 1,000 floors were independently recomputed with rigorous series bounds.
+Every one of the 1,000 consecutive eligible indices from 21,027 through 25,023 has a composite floor. There are 963 explicit proper divisors and 37 base-two Euler–Jacobi witnesses. For an odd prime N, Euler’s criterion forces 2^((N−1)/2) modulo N to equal its Jacobi symbol (2/N) modulo N. Each of the 37 computed residues differs from the required value. Of the 37, the initial half-power pass covered 17 and a follow-up covered the other 20 whose remainders had already settled the positive branch. All 1,000 floors were independently recomputed with rigorous series bounds. This finite result also applies to the parent primality question on the same interval. The unrestricted parent question remains open. `euler-witnesses.tsv` includes all 37 residues by digest; `verify_witnesses.py` recomputes and compares the full integers before checking the digest.
 
 A divisor in `screen.tsv` divides the candidate itself and lies strictly between 1 and N. If it is at most five million, the trial-division hypothesis fails. A larger divisor directly gives the requested witness. An Euler-residue certificate invokes the verified classes 3 and 5. Entries marked unresolved in the initial screen are the inputs for the exact modular powers in `powers.tsv`. The latter records a SHA-256 digest of the nonnegative residue encoded in the minimum number of big-endian bytes. The program compares the computed residue with 1. For the 17 entries we also compared the digest to the corresponding digest of N−1 and confirmed they all differ. Different digests certify different integers.
 
@@ -22,4 +22,5 @@ The Python programs use python-flint 0.9.0 and gmpy2 2.3.2. The symbolic results
 python3 screen.py 21027 25023 > fresh-screen.tsv
 python3 crosscheck.py fresh-screen.tsv --all
 python3 finish.py fresh-screen.tsv --workers 2
+python3 verify_witnesses.py euler-witnesses.tsv --workers 2
 ```
