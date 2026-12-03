@@ -1,0 +1,11 @@
+# Weighing matrices at powers of two and dyadic multiples of 24
+
+For every nonnegative integer s and every weight from 0 through the order, these files construct an integer weighing matrix of order 2^s or 24·2^s. For every weight strictly below the order, the construction also gives a skew-symmetric matrix. All these statements use the project's definition of a weighing matrix and passed its pinned Lean kernel.
+
+If A is skew of weight k, the blocks [A,A; A,−A] give a skew matrix of twice the order and weight 2k. The blocks [A,A+I; A−I,−A] have weight 2k+1 and are again skew. The diagonal of A vanishes, so adding or subtracting I preserves the allowed entries. Iteration from a seed of order n and weight k covers every weight from k·2^s through (k+1)·2^s−1 at order n·2^s. Adding I to a skew matrix increases its weight by one and supplies the full weight at the top.
+
+For order 24, doubling explicit order-12 seeds covers every weight below 24 except 14 and 15. A Goethals–Seidel array supplies weight 14. For weight 15, take a skew conference matrix of order 4 and its Kronecker product with the symmetric Paley conference matrix of order 6. The four-by-four factor has weight 3, and the six-by-six factor has weight 5. Base24.lean checks the entries, skewness and every row inner product of the witnesses with exact integer arithmetic. For example, the resulting theorem covers every weight from 0 through 96 at order 96, and through 192 at order 192.
+
+Dyadic.lean contains the general construction. Base24.lean certifies the second family. Twelve.lean also supplies a direct proof for the upper third of the weights at dyadic multiples of twelve. Run seeds.py with Python 3 to reproduce the circulant seed search. An absent weight in its output means that this particular search found no witness.
+
+These formalizations cover special cases of the desk assignment. General orders divisible by eight remain open. Classical literature treats infinite families of skew weighing matrices, and a separate computational catalogue supplies ordinary matrices through order 108. [Seberry's skew-matrix paper](https://documents.uow.edu.au/~jennie/WEBPDF/056_1976.pdf) · [Finite catalogue](https://arxiv.org/abs/2610.33976) · [Desk assignment](https://lefttosolve.com/p/WeighingMatrix.weighing_matrix_conjecture.R1.H2)
