@@ -1,0 +1,7 @@
+# Extending colorings across separators
+
+Suppose two vertex sets A and B cover a finite simple graph, and every edge lies entirely in at least one of them. Two proper n-colorings of the induced pieces extend, after a permutation of the colors on one piece, if they give the same answer to every question “do these two vertices of the overlap have the same color?” The proof constructs a bijection between the colors actually used on the overlap, extends it to a permutation of the palette, and uses the resulting matching on shared vertices. This applies to every finite number of colors.
+
+If the overlap is a clique, agreement follows because all its vertices have distinct colors. Consequently a graph whose deletion of each vertex is n-colorable, but which itself is not n-colorable, has no clique separator of any size. If the overlap is a clique with one missing edge pq, the only compatibility test is whether p and q have equal colors. In a counterexample with such a proper separation, all colorings of one side must give equal colors to p and q and all colorings of the other must give distinct colors, in one order or the other.
+
+Palette.lean verifies palette matching and the single-pair test. Glue.lean verifies the graph gluing and the critical-graph consequence. The desk's earlier work covers separations by two vertices; the statements here also apply to larger overlaps. The general five-color conjecture remains open. [Desk problem](https://lefttosolve.com/p/opg-coloring-the-union-of-degenerate-graphs.R1.H3)
