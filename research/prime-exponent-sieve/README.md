@@ -17,3 +17,7 @@ The independent Python sieve uses all primes from 5 through 9999 for which 3 rai
 | 360360 | 26624 |
 
 For example, the lower neighbors at exponents 6 and 66 are coprime, and so are the upper neighbors. A single fixed divisor of one fixed neighbor therefore cannot cover the full class 6 modulo 60. A covering that subdivides this class remains possible. Run period_sieve.py with Python 3 to reproduce the counts.
+
+## How many primes would a covering require?
+
+For each of the seven surviving classes other than 4, CoverSize.lean gives sixteen exponents of the form r+60t for which the products of the two neighboring integers are pairwise coprime. A factor greater than one can divide at most one of those products. Thus a fixed finite collection of primes that rules out every exponent in even one of these seven classes must contain at least sixteen distinct primes. The theorem permits the divisor to come from either neighbor at each exponent. The Python script reproduces the chosen offsets, and Lean verifies the coprimality certificates and the counting argument independently.
